@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Calendar, MapPin, Clock, ArrowDown, Sparkles } from "lucide-react";
+import VaporType from "./VaporType";
 
 export default function HeroSection() {
   return (
@@ -23,20 +24,49 @@ export default function HeroSection() {
           </span>
         </motion.div>
 
-        {/* Dune Movie Title with Dune Rise Font */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.92 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          className="space-y-2"
-        >
+        {/* Dune Movie Title with EXACT ReactBits Pro Vapor Type Engine */}
+        <div className="space-y-4 my-2 flex flex-col items-center">
           <h1 className="font-dune text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-bold tracking-[0.24em] text-[#fff4e8] text-glow-dune drop-shadow-[0_4px_30px_rgba(245,158,11,0.6)]">
-            HACKJNU
+            <VaporType
+              words={["HACKJNU"]}
+              color="#fff4e8"
+              vaporColor="#f59e0b"
+              density={1.2}
+              spread={1.5}
+              rise={1.2}
+              turbulence={0.9}
+              diffusion={0.4}
+              grain={1.2}
+              stagger={0.7}
+              condense={1.8}
+              hold={2.8}
+              dissolve={2.0}
+              loop={true}
+              interactive={true}
+              breath={1.2}
+              breathRadius={0.9}
+              className="font-dune"
+            />
           </h1>
           <div className="text-3xl sm:text-4xl md:text-5xl font-sans tracking-[0.35em] text-amber-400 font-bold text-glow-spice">
-            5.0
+            <VaporType
+              words={["5.0"]}
+              color="#fbbf24"
+              vaporColor="#ff6200"
+              density={1.0}
+              spread={1.2}
+              rise={1.0}
+              turbulence={0.8}
+              diffusion={0.35}
+              condense={1.5}
+              hold={3.0}
+              dissolve={1.8}
+              loop={true}
+              interactive={true}
+              breath={1.0}
+            />
           </div>
-        </motion.div>
+        </div>
 
         {/* Subtitle */}
         <motion.p

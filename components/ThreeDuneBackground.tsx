@@ -229,7 +229,7 @@ export default function ThreeDuneBackground() {
         // Animate smooth Thanos sand dispersion morphing on GPU (60-120fps)
         progressAnimRef.current = gsap.to(uniforms.uProgress, {
           value: 1.0,
-          duration: 3.5, // Substantially longer 3.5s transition
+          duration: 1.95568, // Substantially longer 3.5s transition
           ease: "sine.inOut",
           onComplete: () => {
             // Once transition finishes, next becomes current
