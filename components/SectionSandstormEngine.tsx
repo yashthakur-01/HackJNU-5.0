@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import { sectionsMeta } from "./ParallaxBackgroundManager";
+import { currentScene } from "./ScrollScenes";
 
 interface Grain {
   x: number;
@@ -40,23 +40,13 @@ export default function SectionSandstormEngine() {
 
     const handleScroll = () => {
       const scrollY = window.scrollY;
-      const windowHeight = window.innerHeight;
       const now = performance.now();
       const dt = Math.max(1, now - lastScrollTime);
       const velocity = Math.abs(scrollY - lastScrollY) / dt;
       lastScrollY = scrollY;
       lastScrollTime = now;
 
-      // Find current section index
-      const viewportMid = scrollY + windowHeight * 0.5;
-      let currentIdx = 0;
-      for (let i = sectionsMeta.length - 1; i >= 0; i--) {
-        const el = document.getElementById(sectionsMeta[i].id);
-        if (el && viewportMid >= el.offsetTop) {
-          currentIdx = i;
-          break;
-        }
-      }
+      const currentIdx = currentScene();
 
       // If user crossed from one section to another OR is scrolling rapidly through sections
       if (currentIdx !== lastSectionIdx) {
@@ -100,10 +90,14 @@ export default function SectionSandstormEngine() {
       });
     }
 
+    let lastFrame = performance.now();
     const render = () => {
+      const now = performance.now();
+      const frames = Math.min(12, (now - lastFrame) * 0.06);
+      lastFrame = now;
       // Smooth interpolation for storm intensity
-      stormIntensity += (targetStormIntensity - stormIntensity) * 0.08;
-      targetStormIntensity *= 0.94; // Decay back to calm
+      stormIntensity += (targetStormIntensity - stormIntensity) * (1 - 0.92 ** frames);
+      targetStormIntensity *= 0.94 ** frames; // Decay back to calm
 
       ctx.clearRect(0, 0, width, height);
 
@@ -213,7 +207,7 @@ export default function SectionSandstormEngine() {
   return (
     <canvas
       ref={canvasRef}
-      className="pointer-events-none fixed inset-0 z-20 h-full w-full mix-blend-screen"
+      className="pointer-events-none fixed inset-0 z-[5] h-full w-full mix-blend-screen"
       style={{ willChange: "transform" }}
     />
   );

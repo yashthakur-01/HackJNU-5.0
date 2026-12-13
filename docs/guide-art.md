@@ -1,0 +1,21 @@
+# Desert guide artwork
+
+The built-in imagegen tool produced both transparent PNGs. The guide uses the existing `public/guide.png` as a character reference. Keep the cell positions and transparent margins consistent when replacing the artwork. The guide uses 512-pixel square cells. The ship and serpent each occupy half the height of their square sheet.
+
+## `public/guide-poses.png`
+
+Create a polished transparent PNG sprite atlas for the website using the supplied image as the exact character reference. Landscape wide 3:2 sheet, precisely 3 equal columns by 2 equal rows, SIX full-body poses, one per square, evenly spaced on a perfect grid, no lines. Each figure centered horizontally in its own square, with boots at the same baseline near bottom of square, entire silhouette including cape within square, empty transparent margins all around, no overlap. Match the original cinematic realistic concept art. Same adult male desert traveler throughout, dark umber hood drawn up, shadowed face, bronze compass, narrow brown belt, rugged boots, windblown frayed cloak flowing to screen LEFT. Almost black silhouette with gorgeous fine warm amber sunlight outlining hood, arms and cape. All look toward the right or diagonally away to the right. Natural variations in silhouette.
+Top left: in right-facing profile, on a hillside climbing toward the right, front boot planted slightly higher, leaning into his tall wooden walking staff, looking up to the right.
+Top middle: on one knee in profile facing right, carefully examining a bright small glowing golden compass held in his outstretched hand, other knee raised.
+Top right: back three-quarter view, standing tall facing right, one outstretched arm pointing heroically up and right toward the distant summit.
+Bottom left: side profile standing facing right, head bowed reading an unfolded glowing amber parchment map held with both hands.
+Bottom middle: full back view facing away toward distant light, feet planted apart, standing upright reaching right arm out to welcome others, cloak rippling left.
+Bottom right: in right-facing profile, standing, raising a small handheld field radio with thin aerial to his mouth, other hand to his ear listening.
+This is one production game sprite sheet. All figures clear and recognizable at small scale, anatomically correct and realistically proportioned. Strictly NO scene, no ground, no shadows, no rocks, no text, no labels, no boxes, no checker pattern, no glow beyond contour. True transparent canvas.
+
+## `public/desert-encounters.png`
+
+A game asset sheet on a fully TRANSPARENT canvas. TWO separate isolated side views stacked vertically, centered. Square canvas divided into two horizontal halves, each a 2:1 rectangle. No grids or lines. Original cinematic, richly textured photoreal desert science fiction concept art. Strong warm golden rim light from the upper right, dark umber forms, obsidian shadows and amber highlights. Clear silhouettes.
+TOP HALF contains only one broad aerodynamic flying desert survey ship in flight viewed from slightly below in three-quarter side view, its angular pointed nose facing toward RIGHT. Elegant streamlined industrial silhouette, amber-lit horizontal cockpit window band, sculpted swept-back blade fins, dark copper hull, intricate thin seams, two tiny orange glowing engine ports on left rear. No vapor trail. Center of ship at 50% x and 25% y. Use 85 percent width, no cropping. Leave space above and below.
+BOTTOM HALF contains only one creature, a colossal burrowing sand serpent in profile emerging from below as if swimming RIGHT, long low curving arch of powerful plated back entering from below on the left, leading to a shovel shaped armored beetle-like head with narrow glowing amber eyes and two forward-curving ivory horns to the right. Bronze rock-like overlapping scales forming rows of segmented armor. Lower edge of creature's trunk can be cut off at canvas bottom as if half buried. Distinct ridged silhouette. No mouth visible. Entire creature must be BELOW horizontal center, no overlap.
+Both isolated clean alpha cutouts, absolutely NO sand, dust, ground, background, shadows, terrain, stars, letters, frames, text, or other objects. Do not depict existing franchise vehicles or characters.

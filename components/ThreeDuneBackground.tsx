@@ -2,13 +2,13 @@
 
 import React, { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { createHeroTraveler } from "./heroTraveler";
+import { createSceneGuide } from "./sceneGuide";
+import { createDesertEncounters } from "./desertEncounters";
+import { createFortressBanner, wallX } from "./fortressBanner";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { currentScene } from "./ScrollScenes";
 import { sectionsMeta } from "./ParallaxBackgroundManager";
-
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
 
 // Cinematic GLSL Shader with GPU-accelerated Thanos Sandstorm Disintegration / Dispersion
 const vertexShader = `
@@ -23,7 +23,8 @@ const fragmentShader = `
   uniform sampler2D uTextureCurrent;
   uniform sampler2D uTextureNext;
   uniform float uProgress;     // 0.0 to 1.0
-  uniform vec2 uResolution;
+  uniform float uCrop;
+  uniform vec2 uWallOffset;
   uniform float uTime;
   varying vec2 vUv;
 
@@ -60,6 +61,8 @@ const fragmentShader = `
 
   void main() {
     vec2 uv = vUv;
+    // Crop portrait views horizontally so planets stay round.
+    uv.x = 0.5 + (uv.x - 0.5) * uCrop;
 
     // Organic directional wind angle (rightward and slightly upward)
     vec2 windDir = normalize(vec2(1.0, -0.22));
@@ -82,6 +85,9 @@ const fragmentShader = `
 
     // Incoming background zoom & unveil
     vec2 scaleUvNext = (uv - 0.5) * (1.04 - p * 0.04) + 0.5;
+
+    dispersedUvCurrent.x += uWallOffset.x;
+    scaleUvNext.x += uWallOffset.y;
 
     // Sample both textures
     vec4 currentTex = texture2D(uTextureCurrent, clamp(dispersedUvCurrent, 0.0, 1.0));
@@ -114,13 +120,12 @@ const fragmentShader = `
   }
 `;
 
-export default function ThreeDuneBackground() {
+type BackgroundProps = {
+  onProgress: (fraction: number) => void;
+};
+
+export default function ThreeDuneBackground({ onProgress }: BackgroundProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
-  const texturesRef = useRef<THREE.Texture[]>([]);
-  const currentIdxRef = useRef(0);
-  const nextIdxRef = useRef(0);
-  const materialRef = useRef<THREE.ShaderMaterial | null>(null);
-  const progressAnimRef = useRef<gsap.core.Tween | null>(null);
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -140,26 +145,26 @@ export default function ThreeDuneBackground() {
     mount.appendChild(renderer.domElement);
 
     // 2. Preload and configure all 8 textures
-    const textureLoader = new THREE.TextureLoader();
+    const manager = new THREE.LoadingManager();
+    manager.onProgress = (_, loaded, total) => onProgress(loaded / total);
+    const textureLoader = new THREE.TextureLoader(manager);
     const loadedTextures: THREE.Texture[] = [];
 
     sectionsMeta.forEach((sec, idx) => {
-      const tex = textureLoader.load(sec.bg, () => {
-        renderer.render(scene, camera);
-      });
+      const tex = textureLoader.load(sec.bg);
       tex.minFilter = THREE.LinearFilter;
       tex.magFilter = THREE.LinearFilter;
       tex.generateMipmaps = false;
       loadedTextures[idx] = tex;
     });
-    texturesRef.current = loadedTextures;
 
     // 3. Create full-screen quad shader material
     const uniforms = {
       uTextureCurrent: { value: loadedTextures[0] },
       uTextureNext: { value: loadedTextures[0] },
       uProgress: { value: 0.0 },
-      uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+      uCrop: { value: Math.min(1, innerWidth / (1.776 * innerHeight)) },
+      uWallOffset: { value: new THREE.Vector2() },
       uTime: { value: 0.0 },
     };
 
@@ -170,84 +175,101 @@ export default function ThreeDuneBackground() {
       depthTest: false,
       depthWrite: false,
     });
-    materialRef.current = material;
 
     const geometry = new THREE.PlaneGeometry(2, 2);
     const mesh = new THREE.Mesh(geometry, material);
-    scene.add(mesh);
+    const traveler = createHeroTraveler(textureLoader);
+    traveler.resize(window.innerWidth, window.innerHeight);
+    const guide = createSceneGuide(textureLoader);
+    const encounters = createDesertEncounters(textureLoader);
+    const banner = createFortressBanner(textureLoader);
+    const fortress = loadedTextures[sectionsMeta.findIndex(section => section.id === "about")];
+    scene.add(mesh, traveler.group, guide.group, encounters.group, banner.group);
 
     // 4. Render loop
     let animId: number;
-    const clock = new THREE.Clock();
+    const start = performance.now();
 
     const animate = () => {
-      uniforms.uTime.value = clock.getElapsedTime();
+      uniforms.uTime.value = (performance.now() - start) / 1000;
+      const progress = uniforms.uProgress.value;
+      // Exchange foreground figures while the sand is densest.
+      const changing = uniforms.uTextureCurrent.value !== uniforms.uTextureNext.value;
+      const leaving = changing && progress < .5;
+      const index = leaving ? loadedTextures.indexOf(uniforms.uTextureCurrent.value) : currentIndex;
+      const alpha = !changing ? 1 : leaving ? 1 - THREE.MathUtils.smoothstep(progress, 0, .32)
+        : THREE.MathUtils.smoothstep(progress, .52, .96);
+      const id = sectionsMeta[index].id;
+      const crop = uniforms.uCrop.value;
+      const shift = (wallX - .5) * (1 - crop);
+      uniforms.uWallOffset.value.set(
+        uniforms.uTextureCurrent.value === fortress ? shift : 0,
+        uniforms.uTextureNext.value === fortress ? shift : 0,
+      );
+      banner.update(uniforms.uTime.value, id === "about" ? alpha : 0, crop);
+      traveler.update(uniforms.uTime.value, id === "hero" ? alpha : 0);
+      guide.update(id, alpha, uniforms.uTime.value);
+      encounters.update(id, alpha, uniforms.uTime.value);
       renderer.render(scene, camera);
       animId = requestAnimationFrame(animate);
     };
-    animate();
 
     // 5. Handle Resize
     const handleResize = () => {
       const w = window.innerWidth;
       const h = window.innerHeight;
       renderer.setSize(w, h);
-      uniforms.uResolution.value.set(w, h);
+      traveler.resize(w, h);
+      guide.resize();
+      uniforms.uCrop.value = Math.min(1, w / (1.776 * h));
+      handleScroll();
     };
     window.addEventListener("resize", handleResize);
 
-    // 6. Section transition with GSAP ScrollTrigger
+    // Each renderer starts with the section in view, including direct anchor loads.
+    let currentIndex = -1;
+    let transition: gsap.core.Tween | undefined;
     const handleScroll = () => {
-      const scrollY = window.scrollY;
-      const windowHeight = window.innerHeight;
-      const viewportMid = scrollY + windowHeight * 0.45;
-
-      let activeSection = 0;
-      for (let i = sectionsMeta.length - 1; i >= 0; i--) {
-        const el = document.getElementById(sectionsMeta[i].id);
-        if (el && viewportMid >= el.offsetTop) {
-          activeSection = i;
-          break;
-        }
+      const activeSection = currentScene();
+      if (currentIndex === activeSection) return;
+      transition?.kill();
+      const previous = currentIndex;
+      currentIndex = activeSection;
+      const texture = loadedTextures[activeSection];
+      uniforms.uProgress.value = 0;
+      uniforms.uTextureNext.value = texture;
+      if (previous < 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        uniforms.uTextureCurrent.value = texture;
+        return;
       }
 
-      if (activeSection !== currentIdxRef.current) {
-        const prevIdx = currentIdxRef.current;
-        currentIdxRef.current = activeSection;
-        nextIdxRef.current = activeSection;
-
-        // Kill any in-flight transition
-        if (progressAnimRef.current) {
-          progressAnimRef.current.kill();
-        }
-
-        // Set outgoing & incoming textures
-        uniforms.uTextureCurrent.value = texturesRef.current[prevIdx] || texturesRef.current[0];
-        uniforms.uTextureNext.value = texturesRef.current[activeSection] || texturesRef.current[0];
-        uniforms.uProgress.value = 0.0;
-
-        // Animate smooth Thanos sand dispersion morphing on GPU (60-120fps)
-        progressAnimRef.current = gsap.to(uniforms.uProgress, {
-          value: 1.0,
-          duration: 1.95568, // Substantially longer 3.5s transition
-          ease: "sine.inOut",
-          onComplete: () => {
-            // Once transition finishes, next becomes current
-            uniforms.uTextureCurrent.value = texturesRef.current[activeSection];
-            uniforms.uProgress.value = 0.0;
-          },
-        });
-      }
+      uniforms.uTextureCurrent.value = loadedTextures[previous];
+      transition = gsap.to(uniforms.uProgress, {
+        value: 1,
+        duration: 1.1,
+        ease: "sine.inOut",
+        onComplete: () => {
+          uniforms.uTextureCurrent.value = texture;
+          uniforms.uProgress.value = 0;
+        },
+      });
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll();
+    animate();
 
     return () => {
       cancelAnimationFrame(animId);
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("scroll", handleScroll);
-      if (progressAnimRef.current) progressAnimRef.current.kill();
+      transition?.kill();
+      manager.onProgress = () => {};
+      loadedTextures.forEach(texture => texture.dispose());
+      traveler.dispose();
+      guide.dispose();
+      encounters.dispose();
+      banner.dispose();
       renderer.dispose();
       geometry.dispose();
       material.dispose();
@@ -255,7 +277,7 @@ export default function ThreeDuneBackground() {
         mount.removeChild(renderer.domElement);
       }
     };
-  }, []);
+  }, [onProgress]);
 
   return (
     <div
@@ -263,8 +285,8 @@ export default function ThreeDuneBackground() {
       className="fixed inset-0 pointer-events-none z-0 overflow-hidden"
     >
       {/* Deep Cinematic Amber Ambient Horizon Shading */}
-      <div className="absolute inset-0 bg-gradient-to-t from-[#050302] via-transparent to-[#050302]/70 pointer-events-none" />
-      <div className="absolute inset-0 bg-radial from-transparent via-[#050302]/15 to-[#050302]/70 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#050302]/35 via-transparent to-[#050302]/35 pointer-events-none" />
+      <div className="absolute inset-0 bg-radial from-transparent via-transparent to-[#050302]/25 pointer-events-none" />
     </div>
   );
 }

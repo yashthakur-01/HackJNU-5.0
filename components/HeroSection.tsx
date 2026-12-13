@@ -1,32 +1,19 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Calendar, MapPin, Clock, ArrowDown, Sparkles } from "lucide-react";
+import { Calendar, MapPin, Clock, ArrowDown } from "lucide-react";
 import VaporType from "./VaporType";
 
 export default function HeroSection() {
   return (
     <section
-      id="hero"
       className="relative min-h-screen w-full flex items-center justify-center pt-24 pb-16 overflow-hidden z-10"
     >
-      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center flex flex-col items-center">
-        {/* Edition Pill Badge */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.1 }}
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-amber-500/35 bg-[#140b06]/75 backdrop-blur-md mb-6 shadow-[0_0_20px_rgba(245,158,11,0.25)]"
-        >
-          <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
-          <span className="text-xs uppercase tracking-[0.22em] font-semibold text-amber-300 font-['Rajdhani',sans-serif]">
-            School of Engineering, JNU Presents
-          </span>
-        </motion.div>
+      <div className="relative z-10 w-full mx-auto px-4 sm:px-6 text-center flex flex-col items-center">
 
-        {/* Dune Movie Title with EXACT ReactBits Pro Vapor Type Engine */}
-        <div className="space-y-4 my-2 flex flex-col items-center">
-          <h1 className="font-dune text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-bold tracking-[0.24em] text-[#fff4e8] text-glow-dune drop-shadow-[0_4px_30px_rgba(245,158,11,0.6)]">
+        {/* Keep the text canvas at its measured scale. The scene pane handles the exit. */}
+        <div className="my-2 flex flex-col items-center gap-4">
+          <h1 className="font-dune hero-wordmark text-[#fff4e8]">
             <VaporType
               words={["HACKJNU"]}
               color="#fff4e8"
@@ -38,17 +25,18 @@ export default function HeroSection() {
               diffusion={0.4}
               grain={1.2}
               stagger={0.7}
-              condense={1.8}
+              condense={1.2}
               hold={2.8}
               dissolve={2.0}
-              loop={true}
+              loop={false}
               interactive={true}
               breath={1.2}
               breathRadius={0.9}
               className="font-dune"
+              dpr={1.5}
             />
           </h1>
-          <div className="text-3xl sm:text-4xl md:text-5xl font-sans tracking-[0.35em] text-amber-400 font-bold text-glow-spice">
+          <div className="text-3xl sm:text-4xl md:text-5xl font-sans tracking-[0.35em] text-amber-400 font-bold drop-shadow-[0_0_10px_#ff8200]">
             <VaporType
               words={["5.0"]}
               color="#fbbf24"
@@ -61,7 +49,7 @@ export default function HeroSection() {
               condense={1.5}
               hold={3.0}
               dissolve={1.8}
-              loop={true}
+              loop={false}
               interactive={true}
               breath={1.0}
             />

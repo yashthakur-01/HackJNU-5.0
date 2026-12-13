@@ -1,0 +1,40 @@
+.desert-guide {
+  --direction: 1;
+  z-index: 8;
+  aspect-ratio: 2 / 3;
+  pointer-events: none;
+}
+.desert-guide::before {
+  content: "";
+  position: absolute;
+}
+.guide-pose {
+  position: absolute;
+  inset: 0;
+  transform-origin: 63% bottom;
+  transform: scaleX(var(--direction));
+  filter: drop-shadow(0 0 3px #ff9f3a7a);
+}
+.guide-rest, .guide-steps {
+  position: absolute;
+  height: 106%;
+  aspect-ratio: 1;
+  bottom: -3%;
+  left: 63%;
+  translate: -63% 0;
+  transition: opacity .13s;
+}
+.guide-steps {
+  background: url("/guide-walk.png") var(--step-x, 0%) var(--step-y, 0%) / 400% 200% no-repeat;
+  opacity: 0;
+}
+.guide-rest {
+  background: url("/guide-poses.png") 0 100% / 300% 200% no-repeat;
+  translate: -49% 0;
+}
+/* Read the brief, check bearings, climb, then signal the finish. */
+[data-stop="1"] .guide-rest { background-position: 50% 0; translate: -52% 3%; }
+[data-stop="2"] .guide-rest { background-position: 0 0; translate: -47% 1%; }
+[data-stop="3"] .guide-rest { background-position: 100% 0; translate: -54% 1%; }
+[data-walking="true"] .guide-steps { opacity: 1; }
+[data-walking="true"] .guide-rest { opacity: 0; }

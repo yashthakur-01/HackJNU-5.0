@@ -1,0 +1,163 @@
+#prizes .event-section {
+  min-height: 100dvh;
+  padding-bottom: 0;
+}
+
+/* Match the fixed WebGL canvas and its centered portrait crop. */
+.prize-scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity .22s ease;
+}
+.prize-scene[inert] { opacity: 0; }
+.prize-scene:not([inert]) button { pointer-events: auto; }
+.prize-mask {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: max(100%, 177.6cqh);
+  height: 100%;
+  /* Follow the silhouette of the rocks and sand from the original texture. */
+  clip-path: polygon(0 0,100% 0,100% 88%,94% 87%,91% 84%,88% 83%,85% 86%,80% 87%,71% 84%,66% 83%,63.5% 81.4%,58% 85%,54% 86.6%,48% 86.3%,42% 83.8%,38% 81.2%,33% 82.3%,26% 85%,19% 86%,11% 83%,8% 81%,4% 80%,0 84%);
+}
+.prize-stage {
+  position: relative;
+  width: 100cqw;
+  height: 100%;
+  margin: auto;
+}
+.prize-stone {
+  position: absolute;
+  bottom: 10%;
+  width: 34%;
+  height: 44%;
+  left: 7%;
+  color: #ffdb91;
+  font-size: min(4.1cqw, 7.4cqh);
+  line-height: 1;
+  font-weight: 600;
+  text-shadow: 0 0 .25em #ff8b234d;
+  filter: drop-shadow(0 -.3cqw 1cqw #ff720080);
+  transition: filter .25s ease;
+}
+.prize-stone:hover { filter: brightness(1.12) drop-shadow(0 -.3cqw 1cqw #ffb13c); }
+
+.prize-stone:first-child {
+  left: 30%;
+  width: 40%;
+  height: 58%;
+  z-index: 1;
+  font-size: min(5.3cqw, 9.4cqh);
+  color: #ffc460;
+}
+
+.prize-stone:last-child {
+  left: 59%;
+  height: 41%;
+}
+
+.prize-crest {
+  position: absolute;
+  top: 15%;
+  inset-inline: 0;
+  height: 33%;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  align-items: center;
+  gap: .1em;
+}
+
+.prize-laurels {
+  position: absolute;
+  width: 36%;
+  height: 100%;
+  color: #ffb637;
+}
+
+.prize-crest sup {
+  font-size: .5em;
+  top: -.73em;
+}
+
+.prize-label {
+  font-size: .34em;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.prize-amount {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  top: 52%;
+  left: 29%;
+  width: 42%;
+  height: 16%;
+  font-size: .5em;
+  border-radius: .45em;
+  color: #1c0c02;
+  border: 1px solid #ffac15;
+  background: radial-gradient(ellipse at 50% 110%, #ffeb81, transparent 55%),
+    linear-gradient(95deg, #953b00, #ff9f1b 50%, #9e4200);
+  box-shadow: inset 0 0 .5em #ffb01c, 0 0 .6em #ff650066;
+}
+
+.prize-amount::before, .prize-amount::after {
+  content: "";
+  position: absolute;
+  width: 72%;
+  left: 14%;
+  top: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #ffde46, white, #ffde46, transparent);
+  filter: drop-shadow(0 0 4px #ffb300);
+}
+
+.prize-amount::after { top: auto; bottom: -1px; }
+button.prize-amount { cursor: pointer; transition: filter .2s ease; }
+button.prize-amount:is(:hover, :focus-visible) { filter: brightness(1.15); }
+
+
+.prize-stone img { filter: brightness(1.18) saturate(1.1); }
+.prize-stone::after {
+  content: "";
+  position: absolute;
+  inset: 67% 8% 0;
+  background: radial-gradient(ellipse at bottom, #ffab41b0, transparent 70%);
+  pointer-events: none;
+}
+@media (max-aspect-ratio: 6/5) {
+  #prizes .event-section { padding-top: 19svh; }
+  .prize-stone { height: 37%; }
+  .prize-stone:first-child { height: 49%; }
+  .prize-stone:last-child { height: 35%; }
+}
+@media (max-width: 700px) {
+  #prizes .event-section { padding-top: max(6rem, 19svh); }
+  .prize-stone { left: -7%; width: 47%; height: 30%; font-size: 7cqw; }
+  .prize-stone:first-child { left: 27%; width: 46%; height: 41%; font-size: 8.5cqw; }
+  .prize-stone:last-child { left: 60%; height: 28%; }
+  .prize-crest { justify-content: center; }
+  .prize-laurels { width: 53%; }
+  .prize-amount { left: 24%; width: 52%; font-size: .56em; }
+}
+@media (max-height: 620px) and (orientation: landscape) {
+  #prizes .event-section { padding-top: 13dvh; }
+  #prizes h2 { font-size: 6dvh; }
+  #prizes .event-heading p { font-size: max(13px, 3.1dvh); margin-top: 1dvh; }
+  #prizes .event-heading::after { margin-top: 2dvh; }
+  .prize-stage { max-width: 182cqh; }
+  .prize-stone { font-size: 7cqh; }
+  .prize-stone:first-child { font-size: 9cqh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prize-scene { transition: none; }
+  .prize-stone { transform: none !important; }
+}

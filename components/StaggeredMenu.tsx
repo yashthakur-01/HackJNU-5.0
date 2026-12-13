@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 
 export interface StaggeredMenuItem {
@@ -72,8 +72,101 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
 
   const toggleBtnRef = useRef<HTMLButtonElement | null>(null);
   const busyRef = useRef(false);
+  const logoRef = useRef<HTMLAnchorElement | null>(null);
 
   const itemEntranceTweenRef = useRef<gsap.core.Tween | null>(null);
+
+  // Scroll-driven docking animation for "HACKJNU 5.0" logo
+  // Initially hidden at hero top; on scroll down, moves in top-left direction into navbar
+  useEffect(() => {
+    const el = logoRef.current;
+    if (!el) return;
+
+    let rafId: number | null = null;
+
+    const updateLogoPosition = () => {
+      if (!el) return;
+
+      if (openRef.current) {
+        el.style.opacity = '1';
+        el.style.transform = 'translate3d(0, 0, 0) scale(1)';
+        el.style.pointerEvents = 'auto';
+        return;
+      }
+
+      const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+
+      // At hero top, completely hide logo in navbar
+      if (scrollY <= 5) {
+        el.style.opacity = '0';
+        el.style.pointerEvents = 'none';
+        const startX = Math.max(0, window.innerWidth / 2 - 120);
+        const startY = Math.max(0, window.innerHeight * 0.38 - 30);
+        el.style.transform = `translate3d(${startX}px, ${startY}px, 0) scale(1.8)`;
+        return;
+      }
+
+      // Progress over scroll 5px to 280px
+      const maxScroll = 280;
+      const progress = Math.min(1, Math.max(0, (scrollY - 5) / (maxScroll - 5)));
+
+      // Cubic ease-out
+      const ease = 1 - Math.pow(1 - progress, 2.5);
+
+      // Starting point: centered in hero section
+      const startX = Math.max(0, window.innerWidth / 2 - 120);
+      const startY = Math.max(0, window.innerHeight * 0.38 - 30);
+
+      // Current position gliding towards (0, 0) at top-left
+      const currentX = startX * (1 - ease);
+      const currentY = startY * (1 - ease);
+      const currentScale = 1 + 0.8 * (1 - ease);
+
+      // Opacity fades in as it begins travelling
+      const opacity = Math.min(1, progress / 0.45);
+
+      el.style.opacity = opacity.toFixed(3);
+      el.style.transform = `translate3d(${currentX.toFixed(1)}px, ${currentY.toFixed(1)}px, 0) scale(${currentScale.toFixed(3)})`;
+      el.style.transformOrigin = 'left top';
+      el.style.pointerEvents = progress > 0.7 ? 'auto' : 'none';
+    };
+
+    const onScrollOrResize = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        updateLogoPosition();
+      });
+    };
+
+    updateLogoPosition();
+
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
+    };
+  }, []);
+
+  // When open changes, update logo visibility immediately
+  useEffect(() => {
+    const el = logoRef.current;
+    if (!el) return;
+    if (open) {
+      el.style.opacity = '1';
+      el.style.transform = 'translate3d(0, 0, 0) scale(1)';
+      el.style.pointerEvents = 'auto';
+    } else {
+      const scrollY = window.scrollY || 0;
+      if (scrollY <= 5) {
+        el.style.opacity = '0';
+        el.style.pointerEvents = 'none';
+      }
+    }
+  }, [open]);
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
@@ -422,7 +515,13 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
           className="staggered-menu-header absolute top-0 left-0 w-full flex items-center justify-between p-[1.5em_2em] bg-transparent pointer-events-none z-20"
           aria-label="Main navigation header"
         >
-          <div className="sm-logo flex items-center select-none pointer-events-auto" aria-label="Logo">
+          <a
+            ref={logoRef}
+            href="#hero"
+            style={{ opacity: 0, pointerEvents: 'none', willChange: 'transform, opacity' }}
+            className="sm-logo flex items-center select-none cursor-pointer transition-none"
+            aria-label="HackJNU 5.0 Home"
+          >
             {logoUrl ? (
               <img
                 src={logoUrl}
@@ -443,7 +542,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
                 </span>
               </div>
             )}
-          </div>
+          </a>
 
           <button
             ref={toggleBtnRef}
@@ -561,7 +660,8 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
 .sm-scope .staggered-menu-header > * { pointer-events: auto; }
 .sm-scope .sm-logo { display: flex; align-items: center; user-select: none; }
 .sm-scope .sm-logo-img { display: block; height: 32px; width: auto; object-fit: contain; }
-.sm-scope .sm-toggle { position: relative; display: inline-flex; align-items: center; gap: 0.4rem; background: transparent; border: none; cursor: pointer; color: #f5e6d3; font-weight: 500; line-height: 1; overflow: visible; }
+.sm-scope .sm-toggle { position: relative; display: inline-flex; align-items: center; gap: 0.4rem; background: transparent; border: none; cursor: url("/hand-cursor.png") 13 12, pointer; color: #f5e6d3; font-weight: 500; line-height: 1; overflow: visible; }
+.sm-scope .sm-toggle:hover { color: var(--sm-accent, #f59e0b); filter: drop-shadow(0 0 7px #f59e0b66); }
 .sm-scope .sm-toggle:focus-visible { outline: 2px solid #f59e0baa; outline-offset: 4px; border-radius: 4px; }
 .sm-scope .sm-line:last-of-type { margin-top: 6px; }
 .sm-scope .sm-toggle-textWrap { position: relative; margin-right: 0.5em; display: inline-block; height: 1em; overflow: hidden; white-space: nowrap; width: var(--sm-toggle-width, auto); min-width: var(--sm-toggle-width, auto); }
