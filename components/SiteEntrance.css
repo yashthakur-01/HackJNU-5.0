@@ -1,6 +1,14 @@
-html:has(.site-intro) {
-  overflow: hidden;
-  overscroll-behavior: none;
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  html:has(.site-intro) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  .site-intro[data-phase="loading"] ~ main { opacity: 0; }
+  .site-intro ~ .static-scenes :is(.mobile-traveler, .mobile-traveler img, .hero-scroll svg, .hero-wordmark) {
+    animation-play-state: paused;
+    animation-fill-mode: backwards;
+  }
+  .static-scenes .mobile-traveler:not(:has(img[data-ready])) { visibility: hidden; }
 }
 
 .site-intro {
@@ -63,7 +71,9 @@ html:has(.site-intro) {
   width: 100%;
   height: 100%;
 }
-.worm-dive > img, .worm-dive canvas { object-fit: cover; opacity: 0; }
+.worm-dive > picture { position: absolute; inset: 0; }
+.worm-dive > picture img { object-fit: cover; }
+.worm-dive > picture, .worm-dive canvas { opacity: 0; }
 .worm-maw {
   position: absolute;
   top: 50%;
@@ -123,7 +133,7 @@ html:has(.site-intro) {
 }
 .site-intro[data-phase="zoom"] .intro-title div span { animation: title-part .82s cubic-bezier(.55,.04,.42,1) both; }
 .site-intro[data-phase="zoom"] .worm-maw { animation: pass-jaws 1.65s cubic-bezier(.66,0,.85,.41) both; }
-.site-intro[data-phase="zoom"] .worm-dive > :is(canvas,img) { animation: reveal-depth .73s .28s ease both; }
+.site-intro[data-phase="zoom"] .worm-dive > :is(canvas[data-ready], picture) { animation: reveal-depth .73s .28s ease both; }
 .site-intro[data-phase="zoom"] .intro-flare { animation: sunrise .75s 1.64s ease-in both; }
 
 @keyframes maw-breathe { to { transform: scale(1.035); filter: brightness(1.14); } }
@@ -145,11 +155,15 @@ html:has(.site-intro) {
 @media (max-aspect-ratio: 4/5) {
   .worm-maw { width: max(146vw, 127dvh); height: 100%; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .site-intro[data-phase="zoom"] { animation: intro-fade .25s both; }
-  .site-intro[data-phase] * { animation: none !important; }
+/* Keep the same dive on phones using the depth layer instead of a WebGL tunnel. */
+.site-intro[data-phase="zoom"] .worm-dive:not(:has(canvas[data-ready])) > picture img {
+  animation: dive-depth 1.85s .48s ease-in both;
 }
-@media (scripting: none) {
+@keyframes dive-depth {
+  from { transform: scale(1); }
+  to { transform: scale(3) rotate(-15deg); }
+}
+
+@media (prefers-reduced-motion: reduce), (scripting: none) {
   .site-intro { display: none; }
-  html:has(.site-intro) { overflow: auto; }
 }

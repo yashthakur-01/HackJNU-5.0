@@ -2,6 +2,7 @@
 
 import { useContext, useEffect, useRef, useState } from "react";
 import { Lightbulb, SquareCheck, CodeXml, Trophy } from "lucide-react";
+import { AnimatedScenes } from "./Experience";
 import DesertGuide from "./DesertGuide";
 import { SceneActive } from "./ScrollScenes";
 import SectionHeading from "./SectionHeading";
@@ -18,7 +19,8 @@ const stages = [
 const trail = "M125 50 C200 0 300 0 375 50 S550 100 625 50 S800 0 875 50";
 
 export default function TimelineSection() {
-  const active = useContext(SceneActive);
+  const animated = useContext(AnimatedScenes);
+  const active = useContext(SceneActive) && animated;
   const map = useRef<HTMLDivElement>(null);
   const path = useRef<SVGPathElement>(null);
   const [checkpoint, setCheckpoint] = useState(0);
@@ -108,11 +110,11 @@ export default function TimelineSection() {
               <path d={trail} ref={path} className="route-progress" pathLength="1" />
             </g>
           </svg>
-          <DesertGuide checkpoint={checkpoint} />
+          {animated && <DesertGuide checkpoint={checkpoint} />}
         </div>
         <ol className="milestones">
           {stages.map(({ icon: Icon, title, detail }, index) => (
-            <li key={title} data-reached={index <= checkpoint} aria-current={index === checkpoint ? "step" : undefined}>
+            <li key={title} data-reached={animated && index <= checkpoint} aria-current={animated && index === checkpoint ? "step" : undefined}>
               <div className="amber-panel">
                 <Icon aria-hidden="true" />
                 <h3>{title}</h3>

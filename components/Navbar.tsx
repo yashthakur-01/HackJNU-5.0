@@ -1,7 +1,11 @@
 "use client";
 
-import React from "react";
-import StaggeredMenu from "./StaggeredMenu";
+import { useContext, useRef } from "react";
+import dynamic from "next/dynamic";
+import { ArrowUpRight, Menu, X } from "lucide-react";
+import { AnimatedScenes } from "./Experience";
+
+const StaggeredMenu = dynamic(() => import("./StaggeredMenu"), { ssr: false });
 
 const navItems = [
   { name: "Home", id: "hero" },
@@ -27,7 +31,41 @@ const staggeredSocialItems = [
   { label: "Email", link: "mailto:hackjnu@jnu.ac.in" },
 ];
 
+function CompactMenu() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const close = () => dialog.current?.close();
+
+  return (
+    <header className="compact-header">
+      <a href="#hero" aria-label="HackJNU 5.0 Home" className="font-dune">
+        HackJNU <span>5.0</span>
+      </a>
+      <button type="button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+        Menu <Menu size={20} />
+      </button>
+      <dialog ref={dialog} aria-label="Site navigation">
+        <button type="button" onClick={close}>Close <X size={20} /></button>
+        <nav aria-label="Main">
+          {navItems.map(({ id, name }) => (
+            <a key={id} href={`#${id}`} onClick={close}>
+              {name} <ArrowUpRight size={20} aria-hidden="true" />
+            </a>
+          ))}
+        </nav>
+        <div>
+          {staggeredSocialItems.map(({ label, link }) => (
+            <a key={label} href={link} target="_blank" rel="noopener noreferrer" onClick={close}>{label}</a>
+          ))}
+        </div>
+      </dialog>
+    </header>
+  );
+}
+
 export default function Navbar() {
+  const animated = useContext(AnimatedScenes);
+  if (!animated) return <CompactMenu />;
+
   return (
     <div className="fixed inset-0 pointer-events-none z-50">
       <StaggeredMenu

@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import Image from "next/image";
+import { useEffect, useRef, type RefObject } from "react";
 import * as THREE from "three";
 
 // Map the concentric folds to a tapered tube. As the camera crosses each
@@ -22,8 +21,7 @@ function tunnelGeometry() {
   return geometry;
 }
 
-export default function WormDive({ zoom }: { zoom: boolean }) {
-  const source = useRef<HTMLImageElement>(null);
+export default function WormDive({ zoom, source }: { zoom: boolean; source: RefObject<HTMLImageElement | null> }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const start = useRef<(() => void) | null>(null);
 
@@ -82,9 +80,11 @@ export default function WormDive({ zoom }: { zoom: boolean }) {
       if (disposed) return;
       texture.needsUpdate = true;
       if (!started) draw(performance.now());
+      target.dataset.ready = "true";
     }).catch(() => {});
     return () => {
       disposed = true;
+      delete target.dataset.ready;
       start.current = null;
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", resize);
@@ -95,20 +95,11 @@ export default function WormDive({ zoom }: { zoom: boolean }) {
       particles.material.dispose();
       renderer.dispose();
     };
-  }, []);
+  }, [source]);
 
   useEffect(() => {
     if (zoom) start.current?.();
   }, [zoom]);
 
-  return (
-    <div className="worm-dive" aria-hidden="true">
-      <Image ref={source} src="/intro-depth.png" alt="" fill unoptimized loading="eager" />
-      <canvas ref={canvas} />
-      <div className="worm-maw">
-        <Image src="/intro-maw.png" alt="" fill unoptimized loading="eager" fetchPriority="high" />
-      </div>
-      <div className="intro-flare" />
-    </div>
-  );
+  return <canvas ref={canvas} />;
 }

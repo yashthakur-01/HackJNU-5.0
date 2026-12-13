@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { sectionsMeta } from "./ParallaxBackgroundManager";
+import { sectionsMeta } from "./sectionsMeta";
 
 interface DispersalBucket {
   canvas: HTMLCanvasElement;

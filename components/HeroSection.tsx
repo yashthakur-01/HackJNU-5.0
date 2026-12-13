@@ -1,10 +1,14 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Calendar, MapPin, Clock, ArrowDown } from "lucide-react";
-import VaporType from "./VaporType";
+import { lazy, Suspense, useContext } from "react";
+import Image from "next/image";
+import { AnimatedScenes } from "./Experience";
+import { Calendar, MapPin, Clock, ArrowDown, ArrowUpRight } from "lucide-react";
+
+const HeroVapor = lazy(() => import("./HeroVapor"));
 
 export default function HeroSection() {
+  const animated = useContext(AnimatedScenes);
   return (
     <section
       className="relative min-h-screen w-full flex items-center justify-center pt-24 pb-16 overflow-hidden z-10"
@@ -14,64 +18,31 @@ export default function HeroSection() {
         {/* Keep the text canvas at its measured scale. The scene pane handles the exit. */}
         <div className="my-2 flex flex-col items-center gap-4">
           <h1 className="font-dune hero-wordmark text-[#fff4e8]">
-            <VaporType
-              words={["HACKJNU"]}
-              color="#fff4e8"
-              vaporColor="#f59e0b"
-              density={1.2}
-              spread={1.5}
-              rise={1.2}
-              turbulence={0.9}
-              diffusion={0.4}
-              grain={1.2}
-              stagger={0.7}
-              condense={1.2}
-              hold={2.8}
-              dissolve={2.0}
-              loop={false}
-              interactive={true}
-              breath={1.2}
-              breathRadius={0.9}
-              className="font-dune"
-              dpr={1.5}
-            />
+            {animated ? (
+              <Suspense fallback="HACKJNU">
+                <HeroVapor />
+              </Suspense>
+            ) : "HACKJNU"}
           </h1>
-          <div className="text-3xl sm:text-4xl md:text-5xl font-sans tracking-[0.35em] text-amber-400 font-bold drop-shadow-[0_0_10px_#ff8200]">
-            <VaporType
-              words={["5.0"]}
-              color="#fbbf24"
-              vaporColor="#ff6200"
-              density={1.0}
-              spread={1.2}
-              rise={1.0}
-              turbulence={0.8}
-              diffusion={0.35}
-              condense={1.5}
-              hold={3.0}
-              dissolve={1.8}
-              loop={false}
-              interactive={true}
-              breath={1.0}
-            />
+          <div className="hero-edition text-3xl sm:text-4xl md:text-5xl font-sans tracking-[0.35em] text-amber-400 font-bold drop-shadow-[0_0_10px_#ff8200]">
+            {animated ? (
+              <Suspense fallback="5.0">
+                <HeroVapor edition />
+              </Suspense>
+            ) : "5.0"}
           </div>
         </div>
 
         {/* Subtitle */}
-        <motion.p
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.45 }}
+        <p
           className="mt-6 text-sm sm:text-base md:text-lg text-[#d4a373] tracking-[0.26em] uppercase font-['Rajdhani',sans-serif] font-medium max-w-2xl"
         >
           JNU&apos;s Annual Flagship Hackathon
-        </motion.p>
+        </p>
 
         {/* Event Stats Badges */}
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.65 }}
-          className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm text-[#e6cbb3]"
+        <div
+          className="hero-stats mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm text-[#e6cbb3]"
         >
           <div className="flex items-center gap-2 px-4 py-2 rounded-xl dune-panel shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
             <Calendar className="w-4 h-4 text-amber-400" />
@@ -87,14 +58,11 @@ export default function HeroSection() {
             <Clock className="w-4 h-4 text-amber-400" />
             <span className="tracking-wider uppercase font-semibold">24-Hour Hackathon</span>
           </div>
-        </motion.div>
+        </div>
 
         {/* Call To Action Button */}
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.85 }}
-          className="mt-10 flex flex-col sm:flex-row items-center gap-4"
+        <div
+          className="hero-actions mt-10 flex flex-col sm:flex-row items-center gap-4"
         >
           <a
             href="https://hackjnu40.vercel.app/"
@@ -103,7 +71,7 @@ export default function HeroSection() {
             className="dune-btn-solid px-8 py-3.5 rounded-full text-xs font-bold uppercase tracking-[0.22em] text-white flex items-center gap-2 cursor-pointer shadow-[0_0_30px_rgba(245,158,11,0.6)]"
           >
             <span>Register Interest</span>
-            <span className="text-amber-200">↗</span>
+            <ArrowUpRight size={16} aria-hidden="true" />
           </a>
 
           <a
@@ -112,27 +80,34 @@ export default function HeroSection() {
           >
             Explore Arrakis
           </a>
-        </motion.div>
+        </div>
       </div>
 
+      {!animated && (
+        <div className="mobile-traveler" aria-hidden="true">
+          <Image
+            src="/guide-walk.png"
+            alt=""
+            width={192}
+            height={96}
+            fetchPriority="low"
+            onLoad={({ currentTarget }) => { currentTarget.dataset.ready = "true"; }}
+          />
+        </div>
+      )}
+
       {/* Down Scroll Indicator */}
-      <motion.a
+      <a
         href="#about"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.2, duration: 0.8 }}
-        className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-1 text-amber-400/80 hover:text-amber-400 transition-colors"
+        className="hero-scroll absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-1 text-amber-400/80 hover:text-amber-400 transition-colors"
       >
         <span className="text-[10px] uppercase tracking-[0.3em] font-['Rajdhani',sans-serif]">
           Scroll To Awaken
         </span>
-        <motion.div
-          animate={{ y: [0, 6, 0] }}
-          transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
-        >
+        <div>
           <ArrowDown className="w-4 h-4 text-amber-400" />
-        </motion.div>
-      </motion.a>
+        </div>
+      </a>
     </section>
   );
 }

@@ -2,8 +2,7 @@
 
 import { useContext } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
-import confetti from "canvas-confetti";
+import { AnimatedScenes } from "./Experience";
 import { SceneActive } from "./ScrollScenes";
 import SectionHeading from "./SectionHeading";
 import "./PrizesSection.css";
@@ -40,7 +39,7 @@ function Laurels() {
 }
 
 export default function PrizesSection() {
-  const reduced = useReducedMotion();
+  const animated = useContext(AnimatedScenes);
   const visible = useContext(SceneActive);
 
   return (
@@ -48,19 +47,14 @@ export default function PrizesSection() {
       <SectionHeading title="Prizes" subtitle="Win exciting prizes, recognition and opportunities." />
       <div className="prize-scene" inert={!visible}>
         <div className="prize-mask">
-          <motion.ol
-            className="prize-stage"
-            initial="buried"
-            animate={visible ? "raised" : "buried"}
-          >
+          <ol className="prize-stage">
             {prizes.map(({ rank, suffix, amount, delay }) => (
-              <motion.li
+              <li
                 key={rank}
                 className="prize-stone"
-                variants={{ buried: { y: "105%" }, raised: { y: 0 } }}
-                transition={{ duration: visible ? 1.55 : 0.25, delay: visible ? delay + 0.85 : 0, ease: [0.3, 0.07, 0.18, 1] }}
+                style={{ transitionDelay: animated && visible ? `${delay + 0.85}s, 0s` : undefined }}
               >
-                <Image src={`/prizes/stone-${rank}.png`} alt="" fill unoptimized />
+                <Image src={`/prizes/stone-${rank}.png`} alt="" fill sizes="(max-width: 700px) 47vw, 40vw" />
                 <div className="prize-crest">
                   <Laurels />
                   <span>{rank}<sup>{suffix}</sup></span>
@@ -71,9 +65,11 @@ export default function PrizesSection() {
                     type="button"
                     className="prize-amount"
                     aria-label={`First prize ${amount}. Celebrate with confetti`}
-                    onClick={() => {
-                      if (!reduced) confetti({
-                        particleCount: 80, spread: 70, origin: { y: 0.6 },
+                    onClick={async () => {
+                      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+                      const { default: confetti } = await import("canvas-confetti");
+                      confetti({
+                        particleCount: animated ? 80 : 28, spread: 70, origin: { y: 0.6 },
                         colors: ["#f59e0b", "#d97706", "#b45309", "#ffffff"],
                       });
                     }}
@@ -83,9 +79,9 @@ export default function PrizesSection() {
                 ) : (
                   <span className="prize-amount">{amount}</span>
                 )}
-              </motion.li>
+              </li>
             ))}
-          </motion.ol>
+          </ol>
         </div>
       </div>
     </section>

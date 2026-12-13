@@ -10,27 +10,22 @@ import OrganizersSection from "@/components/OrganizersSection";
 import FaqSection from "@/components/FaqSection";
 import Footer from "@/components/Footer";
 import ScrollScenes from "@/components/ScrollScenes";
-import SiteEntrance from "@/components/SiteEntrance";
-import SectionSandstormEngine from "@/components/SectionSandstormEngine";
-import SmoothScrollProvider from "@/components/SmoothScrollProvider";
+import Experience from "@/components/Experience";
 
 export default function Home() {
   return (
-    <SmoothScrollProvider>
-      <SiteEntrance>
-        <SectionSandstormEngine />
-        <Navbar />
-        <ScrollScenes scenes={{
-          hero: <HeroSection />,
-          about: <AboutSection />,
-          themes: <ThemesSection />,
-          timeline: <TimelineSection />,
-          prizes: <PrizesSection />,
-          rules: <RulesSection />,
-          organizers: <OrganizersSection />,
-          faq: <><FaqSection /><Footer /></>,
-        }} />
-      </SiteEntrance>
-    </SmoothScrollProvider>
+    <Experience>
+      <Navbar />
+      <ScrollScenes scenes={{
+        hero: <HeroSection />,
+        about: <AboutSection />,
+        themes: <ThemesSection />,
+        timeline: <TimelineSection />,
+        prizes: <PrizesSection />,
+        rules: <RulesSection />,
+        organizers: <OrganizersSection />,
+        faq: <><FaqSection /><Footer /></>,
+      }} />
+    </Experience>
   );
 }

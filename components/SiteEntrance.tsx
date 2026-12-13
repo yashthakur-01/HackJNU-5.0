@@ -1,105 +1,117 @@
 "use client";
 
-import WormDive from "./WormDive";
-import { animate, motion, useMotionValue, useTransform } from "framer-motion";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import ThreeDuneBackground from "./ThreeDuneBackground";
+import dynamic from "next/dynamic";
+import Image from "next/image";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import "./SiteEntrance.css";
 
-export default function SiteEntrance({ children }: { children: ReactNode }) {
-  const main = useRef<HTMLElement>(null);
+// Only the desktop enhancements need client-only rendering. The loader itself
+// must be in the initial HTML, before the browser can paint the home page.
+const WormDive = dynamic(() => import("./WormDive"), { ssr: false });
+const ThreeDuneBackground = dynamic(() => import("./ThreeDuneBackground"), { ssr: false });
+const SmoothScrollProvider = dynamic(() => import("./SmoothScrollProvider"), { ssr: false });
+const SectionSandstormEngine = dynamic(() => import("./SectionSandstormEngine"), { ssr: false });
+
+type Props = { main: RefObject<HTMLElement | null>; animated: boolean; desktopMedia: string };
+
+export default function SiteEntrance({ main, animated, desktopMedia }: Props) {
+  const source = useRef<HTMLImageElement>(null);
   const [textures, setTextures] = useState(0);
   const [assets, setAssets] = useState(0);
   const [phase, setPhase] = useState<"loading" | "zoom" | "done">("loading");
   const active = phase !== "done";
-  const progress = Math.floor(70 * textures + 30 * assets);
-  const meter = useMotionValue(0);
-  const amount = useTransform(meter, value => String(Math.floor(value)).padStart(3, "0") + "%");
-  const width = useTransform(meter, value => value + "%");
+  const progress = Math.floor(animated ? 70 * textures + 30 * assets : 100 * assets);
+  const [meter, setMeter] = useState(0);
 
   useEffect(() => {
-    if (phase !== "loading") return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let exit: number | undefined;
-    const tween = animate(meter, progress, {
-      duration: reduced ? 0 : (progress - meter.get()) * 0.012,
-      ease: "easeOut",
-      onComplete: () => {
-        if (progress === 100) exit = window.setTimeout(() => setPhase("zoom"), reduced ? 0 : 250);
-      },
-    });
-    return () => {
-      tween.stop();
-      window.clearTimeout(exit);
-    };
+    if (phase !== "loading" || meter >= progress) return;
+    const timer = window.setTimeout(() => setMeter(Math.min(progress, meter + 3)), 24);
+    return () => window.clearTimeout(timer);
   }, [meter, phase, progress]);
 
   useEffect(() => {
     if (!active || !main.current) return;
     const page = main.current;
-    page.inert = true;
+    page.setAttribute("inert", "");
     let cancelled = false;
-
-    // Include the selected splash source, prize images, stylesheets and fonts.
-    let resolveLoad: () => void;
-    const loaded = new Promise<void>((resolve) => {
-      resolveLoad = resolve;
-      if (document.readyState === "complete") resolve();
-      else window.addEventListener("load", resolveLoad, { once: true });
-    });
+    // Limit mobile startup to the intro, the first background and the title.
+    // Decoding every image here would also fetch the offscreen scenes.
+    const images = document.querySelectorAll<HTMLImageElement>(
+      animated ? ".site-intro img, .prize-stone img" : ".site-intro img, #hero .scene-backdrop"
+    );
     const pending = [
-      loaded,
-      document.fonts.load('1em "Dune Rise"').then(() => document.fonts.ready),
-      ...Array.from(document.images, (image) => image.decode()),
+      document.fonts.load('1em "Dune Rise"'),
+      ...Array.from(images, image => image.decode()),
     ];
     let settled = 0;
     const advance = () => {
       if (!cancelled) setAssets(++settled / pending.length);
     };
-    pending.forEach((asset) => asset.then(advance, advance));
-
+    pending.forEach(asset => asset.then(advance, advance));
     return () => {
       cancelled = true;
-      page.inert = false;
-      window.removeEventListener("load", resolveLoad);
+      page.removeAttribute("inert");
     };
-  }, [active]);
+  }, [active, animated, main]);
 
+  const complete = meter === 100;
   useEffect(() => {
     if (phase === "done") return;
-    // Cap the wait if an asset stalls. Keep the site inert through the exit.
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const finish = () => setPhase("done");
+    reduced.addEventListener("change", finish);
+    const delay = phase === "zoom" ? 2650 : complete ? 200 : animated ? 12000 : 3000;
     const timer = window.setTimeout(
-      () => setPhase(phase === "loading" ? "zoom" : "done"),
-      phase === "loading" ? 12000 : reduced ? 280 : 2650,
+      reduced.matches || phase === "zoom" ? finish : () => setPhase("zoom"),
+      reduced.matches ? 0 : delay,
     );
-    return () => window.clearTimeout(timer);
-  }, [phase]);
+    return () => {
+      window.clearTimeout(timer);
+      reduced.removeEventListener("change", finish);
+    };
+  }, [phase, animated, complete]);
 
   return (
     <>
       {active && (
         <div className="site-intro" data-phase={phase} data-lenis-prevent="">
-          <WormDive zoom={phase === "zoom"} />
+          <div className="worm-dive" aria-hidden="true">
+            {/* WebGL needs the actual pixel dimensions. A width-based srcset can
+                report a density-adjusted naturalWidth smaller than the texture. */}
+            <picture>
+              <source media={desktopMedia} srcSet="/intro-depth.png" />
+              <Image ref={source} src="/intro-depth.png" alt="" fill sizes="(max-width: 600px) 320px, 80vw" loading="eager" />
+            </picture>
+            {animated && <WormDive source={source} zoom={phase === "zoom"} />}
+            <div className="worm-maw">
+              <picture>
+                <source media={desktopMedia} srcSet="/intro-maw.png" />
+                <Image src="/intro-maw.png" alt="" fill sizes="(max-width: 600px) 384px, 100vw" loading="eager" fetchPriority="high" />
+              </picture>
+            </div>
+            <div className="intro-flare" />
+          </div>
           <div className="intro-title font-dune" aria-label="HackJNU 5.0">
             <div aria-hidden="true"><span>Hack</span><span>JNU</span></div>
             <span className="intro-edition" aria-hidden="true">5.0</span>
           </div>
-          <div className="intro-meter" role="progressbar" aria-label="Loading HackJNU" aria-valuenow={progress}>
+          <div className="intro-meter" role="progressbar" aria-label="Loading HackJNU" aria-valuenow={meter}>
             <div className="intro-caption">
               <span>Loading</span>
-              <motion.span>{amount}</motion.span>
+              <span>{String(meter).padStart(3, "0")}%</span>
             </div>
             <div className="intro-track">
-              <motion.div style={{ width }} />
+              <div style={{ width: meter + "%" }} />
             </div>
           </div>
         </div>
       )}
-      <main ref={main} className="relative min-h-screen bg-[#050302] text-[#f7e9dc] overflow-x-clip">
-        <ThreeDuneBackground onProgress={setTextures} />
-        {children}
-      </main>
+      {animated && (
+        <SmoothScrollProvider>
+          <ThreeDuneBackground onProgress={setTextures} />
+          <SectionSandstormEngine />
+        </SmoothScrollProvider>
+      )}
     </>
   );
 }

@@ -8,7 +8,7 @@ import { createDesertEncounters } from "./desertEncounters";
 import { createFortressBanner, wallX } from "./fortressBanner";
 import gsap from "gsap";
 import { currentScene } from "./ScrollScenes";
-import { sectionsMeta } from "./ParallaxBackgroundManager";
+import { sectionsMeta } from "./sectionsMeta";
 
 // Cinematic GLSL Shader with GPU-accelerated Thanos Sandstorm Disintegration / Dispersion
 const vertexShader = `

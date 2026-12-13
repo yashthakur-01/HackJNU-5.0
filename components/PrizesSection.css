@@ -161,3 +161,27 @@ button.prize-amount:is(:hover, :focus-visible) { filter: brightness(1.15); }
   .prize-scene { transition: none; }
   .prize-stone { transform: none !important; }
 }
+
+.animated-scenes .prize-stone { transition: transform 1.55s cubic-bezier(.3,.07,.18,1), filter .25s; }
+.animated-scenes .prize-scene[inert] .prize-stone {
+  transform: translateY(105%);
+  transition-duration: .25s;
+}
+
+/* In continuous scroll the podium occupies its own space below the heading. */
+.static-scenes .prize-scene {
+  position: relative;
+  width: min(100%, 54rem);
+  height: clamp(17rem, 66vw, 32rem);
+  margin: auto;
+}
+.static-scenes .prize-mask {
+  width: 100%;
+  clip-path: none;
+  mask-image: linear-gradient(black 88%, transparent);
+}
+.static-scenes .prize-stone { bottom: -5%; height: 78%; font-size: 6.5cqw; }
+.static-scenes .prize-stone:first-child { height: 105%; font-size: 8cqw; }
+.static-scenes .prize-stone:last-child { height: 72%; }
+.static-scenes .prize-amount { font-size: clamp(.8rem, 3.9cqw, 1.75rem); }
+.static-scenes button.prize-amount { min-height: 44px; }
