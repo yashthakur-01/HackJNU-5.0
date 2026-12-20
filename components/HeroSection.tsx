@@ -1,6 +1,7 @@
 "use client";
 
 import { lazy, Suspense, useContext } from "react";
+import { event } from "@/app/event";
 import Countdown from "./Countdown";
 import Image from "next/image";
 import { AnimatedScenes } from "./Experience";
@@ -47,12 +48,12 @@ export default function HeroSection() {
         >
           <div className="flex items-center gap-2 px-4 py-2 rounded-xl dune-panel shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
             <Calendar className="w-4 h-4 text-amber-400" />
-            <span className="tracking-wider uppercase font-semibold">29–30 January 2027</span>
+            <span className="tracking-wider uppercase font-semibold">{event.dates}</span>
           </div>
 
           <div className="flex items-center gap-2 px-4 py-2 rounded-xl dune-panel shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
             <MapPin className="w-4 h-4 text-amber-400" />
-            <span className="tracking-wider uppercase font-semibold">JNU Convention Centre, New Delhi</span>
+            <span className="tracking-wider uppercase font-semibold">{event.venue}, New Delhi</span>
           </div>
 
           <div className="flex items-center gap-2 px-4 py-2 rounded-xl dune-panel shadow-[0_4px_20px_rgba(0,0,0,0.5)]">

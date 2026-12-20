@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { event } from "@/app/event";
 
-const checkIn = Date.parse("2027-01-29T09:00:00+05:30");
-const closing = Date.parse("2027-01-30T18:00:00+05:30");
+const checkIn = Date.parse(event.start);
+const closing = Date.parse(event.end);
 
 export default function Countdown() {
   const [now, setNow] = useState<number | null>(null);

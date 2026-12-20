@@ -1,11 +1,38 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { event } from "./event";
+import { siteUrl } from "./site";
 import "./globals.css";
 
+export const viewport: Viewport = { themeColor: "#080605", colorScheme: "dark" };
+
 export const metadata: Metadata = {
-  title: "HACKJNU 5.0 | JNU's Annual Flagship Hackathon",
-  description:
-    "Join HackJNU 5.0 at Jawaharlal Nehru University, New Delhi, on 29–30 January 2027. Explore the eight themes, eligibility rules and daily schedule.",
-  keywords: ["HackJNU", "JNU", "Hackathon 2027", "School of Engineering", "Coding"],
+  metadataBase: siteUrl,
+  title: event.title,
+  description: event.description,
+  applicationName: event.name,
+  authors: [{ name: event.organizer }],
+  publisher: event.organizer,
+  category: "Technology",
+  keywords: ["HackJNU 5.0", "JNU hackathon 2027", "student hackathon New Delhi", "Jawaharlal Nehru University"],
+  alternates: { canonical: "/" },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { "max-image-preview": "large", "max-snippet": -1 },
+  },
+  openGraph: {
+    type: "website",
+    siteName: event.name,
+    locale: "en_IN",
+    url: "/",
+    title: event.title,
+    description: event.description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: event.title,
+    description: event.description,
+  },
 };
 
 export default function RootLayout({
@@ -14,7 +41,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en-IN" className="dark">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
