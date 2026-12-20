@@ -8,7 +8,7 @@ export default function Footer() {
     <footer className="event-footer">
       <div className="footer-brand">
         <span className="jnu-emblem" aria-hidden="true" />
-        <p><strong>HackJNU 5.0</strong>A 24-hour hackathon<br />by School of Engineering, JNU</p>
+        <p><strong>HackJNU 5.0</strong>29–30 January 2027<br />by School of Engineering, JNU</p>
       </div>
       <nav aria-label="Footer">
         {links.map(label => (
@@ -16,7 +16,7 @@ export default function Footer() {
         ))}
       </nav>
       <div className="footer-links">
-        <a href="https://discord.gg/tpESQ4z6" aria-label="Discord"><MessageCircle /></a>
+        <a href="https://discord.gg/CfwddpnpG6" aria-label="Discord"><MessageCircle /></a>
         <ContactLinks compact />
         <a href="#hero" aria-label="Back to top"><ArrowUp /></a>
       </div>

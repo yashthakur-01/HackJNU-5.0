@@ -4,8 +4,8 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "HACKJNU 5.0 | JNU's Annual Flagship Hackathon",
   description:
-    "School of Engineering, Jawaharlal Nehru University presents HackJNU 5.0. Join us for a 24-Hour Hackathon with innovation, themes, prizes, and mentorship.",
-  keywords: ["HackJNU", "JNU", "Hackathon 2026", "School of Engineering", "Coding"],
+    "Join HackJNU 5.0 at Jawaharlal Nehru University, New Delhi, on 29–30 January 2027. Explore the eight themes, eligibility rules and daily schedule.",
+  keywords: ["HackJNU", "JNU", "Hackathon 2027", "School of Engineering", "Coding"],
 };
 
 export default function RootLayout({

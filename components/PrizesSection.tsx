@@ -8,9 +8,9 @@ import SectionHeading from "./SectionHeading";
 import "./PrizesSection.css";
 
 const prizes = [
-  { rank: 1, suffix: "st", amount: "₹ TBA", delay: 0.44 },
-  { rank: 2, suffix: "nd", amount: "₹ TBA", delay: 0.22 },
-  { rank: 3, suffix: "rd", amount: "₹ TBA", delay: 0 },
+  { rank: 1, suffix: "st", amount: "TBA", delay: 0.44 },
+  { rank: 2, suffix: "nd", amount: "TBA", delay: 0.22 },
+  { rank: 3, suffix: "rd", amount: "TBA", delay: 0 },
 ];
 
 function Laurels() {
@@ -44,7 +44,7 @@ export default function PrizesSection() {
 
   return (
     <section className="event-section">
-      <SectionHeading title="Prizes" subtitle="Win exciting prizes, recognition and opportunities." />
+      <SectionHeading title="Prizes" subtitle="To be announced" />
       <div className="prize-scene" inert={!visible}>
         <div className="prize-mask">
           <ol className="prize-stage">

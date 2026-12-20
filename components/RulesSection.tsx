@@ -5,19 +5,19 @@ const groups = [
   {
     title: "Rules", icon: ScrollText,
     items: [
-      { icon: Users, text: "Team size of 1–4 members" },
-      { icon: CodeXml, text: "Build during the 24-hour hackathon" },
-      { icon: Ban, text: "Original work only, no plagiarism" },
-      { icon: Box, text: "Use of open-source tools is allowed" },
-      { icon: Scale, text: "Follow the code of conduct" },
+      { icon: Users, text: "Form a team of 2–4 students." },
+      { icon: CodeXml, text: "Write all project code during the hackathon." },
+      { icon: Ban, text: "Submit original work and respect intellectual property rights." },
+      { icon: Box, text: "You may use existing libraries, frameworks and APIs." },
+      { icon: Scale, text: "Submit by 3 PM IST on 30 January and attend final presentations." },
     ],
   },
   {
     title: "Eligibility", icon: Users,
     items: [
-      { icon: GraduationCap, text: "Open to all undergraduate and postgraduate students" },
-      { icon: University, text: "Students from JNU and other recognized institutions" },
-      { icon: IdCard, text: "Valid college ID required for verification" },
+      { icon: GraduationCap, text: "You must be an undergraduate or postgraduate student." },
+      { icon: University, text: "Participants must be at least 18 years old." },
+      { icon: IdCard, text: "Bring a valid student ID for registration." },
     ],
   },
 ];
@@ -25,7 +25,7 @@ const groups = [
 export default function RulesSection() {
   return (
     <section className="event-section">
-      <SectionHeading title="Rules & Eligibility" subtitle="Know the guidelines before you build." />
+      <SectionHeading title="Rules & Eligibility" subtitle="Follow the code of conduct. Rule violations or unethical conduct lead to disqualification." />
       <div className="guidelines">
         {groups.map(({ title, icon: Icon, items }) => (
           <div key={title} className="amber-panel">

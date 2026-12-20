@@ -135,8 +135,11 @@ export function createDesertEncounters(loader: THREE.TextureLoader) {
         group.scale.set(2*width/w,2*width/h,1);
         group.position.set(2*x-1,1-2*y,-.5);
       } else {
-        // Read the already-smoothed inline route value without measuring layout.
-        const distance = reduced.matches ? .5 : 1-Number(trail?.style.strokeDashoffset || 1);
+        // CSS can serialize stroke-dashoffset with units. Use the unitless route progress.
+        const progress = Number(trail?.dataset.progress);
+        const distance = reduced.matches ? .5 : Number.isFinite(progress)
+          ? THREE.MathUtils.clamp(progress, 0, 1)
+          : previousDistance;
         const speed = Math.min(1, Math.abs(distance-previousDistance)/Math.max(dt,.001));
         previousDistance = distance;
         const width = Math.min(.32*h,.38*w);

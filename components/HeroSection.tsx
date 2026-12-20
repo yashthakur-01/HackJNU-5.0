@@ -1,9 +1,10 @@
 "use client";
 
 import { lazy, Suspense, useContext } from "react";
+import Countdown from "./Countdown";
 import Image from "next/image";
 import { AnimatedScenes } from "./Experience";
-import { Calendar, MapPin, Clock, ArrowDown, ArrowUpRight } from "lucide-react";
+import { Calendar, MapPin, Clock, ArrowDown, CalendarDays } from "lucide-react";
 
 const HeroVapor = lazy(() => import("./HeroVapor"));
 
@@ -42,43 +43,41 @@ export default function HeroSection() {
 
         {/* Event Stats Badges */}
         <div
-          className="hero-stats mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm text-[#e6cbb3]"
+          className="hero-stats mt-5 flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm text-[#e6cbb3]"
         >
           <div className="flex items-center gap-2 px-4 py-2 rounded-xl dune-panel shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
             <Calendar className="w-4 h-4 text-amber-400" />
-            <span className="tracking-wider uppercase font-semibold">Dates: TBA</span>
+            <span className="tracking-wider uppercase font-semibold">29–30 January 2027</span>
           </div>
 
           <div className="flex items-center gap-2 px-4 py-2 rounded-xl dune-panel shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
             <MapPin className="w-4 h-4 text-amber-400" />
-            <span className="tracking-wider uppercase font-semibold">JNU, New Delhi</span>
+            <span className="tracking-wider uppercase font-semibold">JNU Convention Centre, New Delhi</span>
           </div>
 
           <div className="flex items-center gap-2 px-4 py-2 rounded-xl dune-panel shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
             <Clock className="w-4 h-4 text-amber-400" />
-            <span className="tracking-wider uppercase font-semibold">24-Hour Hackathon</span>
+            <span className="tracking-wider uppercase font-semibold">30 hours to build</span>
           </div>
         </div>
 
-        {/* Call To Action Button */}
+        <Countdown />
         <div
-          className="hero-actions mt-10 flex flex-col sm:flex-row items-center gap-4"
+          className="hero-actions mt-5 flex flex-col sm:flex-row items-center gap-4"
         >
           <a
-            href="https://hackjnu40.vercel.app/"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="#timeline"
             className="dune-btn-solid px-8 py-3.5 rounded-full text-xs font-bold uppercase tracking-[0.22em] text-white flex items-center gap-2 cursor-pointer shadow-[0_0_30px_rgba(245,158,11,0.6)]"
           >
-            <span>Register Interest</span>
-            <ArrowUpRight size={16} aria-hidden="true" />
+            <span>View Timeline</span>
+            <CalendarDays size={16} aria-hidden="true" />
           </a>
 
           <a
             href="#about"
             className="dune-btn-outline px-7 py-3 rounded-full text-xs font-semibold uppercase tracking-[0.18em] text-[#d4a373] hover:text-amber-300"
           >
-            Explore Arrakis
+            About HackJNU
           </a>
         </div>
       </div>

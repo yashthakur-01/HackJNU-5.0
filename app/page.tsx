@@ -6,7 +6,7 @@ import ThemesSection from "@/components/ThemesSection";
 import TimelineSection from "@/components/TimelineSection";
 import PrizesSection from "@/components/PrizesSection";
 import RulesSection from "@/components/RulesSection";
-import OrganizersSection from "@/components/OrganizersSection";
+import OrganizersSection, { SponsorsSection } from "@/components/OrganizersSection";
 import FaqSection from "@/components/FaqSection";
 import Footer from "@/components/Footer";
 import ScrollScenes from "@/components/ScrollScenes";
@@ -21,8 +21,9 @@ export default function Home() {
         about: <AboutSection />,
         themes: <ThemesSection />,
         timeline: <TimelineSection />,
-        prizes: <PrizesSection />,
         rules: <RulesSection />,
+        prizes: <PrizesSection />,
+        sponsors: <SponsorsSection />,
         organizers: <OrganizersSection />,
         faq: <><FaqSection /><Footer /></>,
       }} />

@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import HackJnuLogo from "./HackJnuLogo";
 import { gsap } from 'gsap';
 
 export interface StaggeredMenuItem {
@@ -20,7 +21,6 @@ export interface StaggeredMenuProps {
   displaySocials?: boolean;
   displayItemNumbering?: boolean;
   className?: string;
-  logoUrl?: string;
   menuButtonColor?: string;
   openMenuButtonColor?: string;
   accentColor?: string;
@@ -39,7 +39,6 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
   displaySocials = true,
   displayItemNumbering = true,
   className,
-  logoUrl,
   menuButtonColor = '#f5e6d3',
   openMenuButtonColor = '#f59e0b',
   changeMenuColorOnOpen = true,
@@ -72,101 +71,8 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
 
   const toggleBtnRef = useRef<HTMLButtonElement | null>(null);
   const busyRef = useRef(false);
-  const logoRef = useRef<HTMLAnchorElement | null>(null);
 
   const itemEntranceTweenRef = useRef<gsap.core.Tween | null>(null);
-
-  // Scroll-driven docking animation for "HACKJNU 5.0" logo
-  // Initially hidden at hero top; on scroll down, moves in top-left direction into navbar
-  useEffect(() => {
-    const el = logoRef.current;
-    if (!el) return;
-
-    let rafId: number | null = null;
-
-    const updateLogoPosition = () => {
-      if (!el) return;
-
-      if (openRef.current) {
-        el.style.opacity = '1';
-        el.style.transform = 'translate3d(0, 0, 0) scale(1)';
-        el.style.pointerEvents = 'auto';
-        return;
-      }
-
-      const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
-
-      // At hero top, completely hide logo in navbar
-      if (scrollY <= 5) {
-        el.style.opacity = '0';
-        el.style.pointerEvents = 'none';
-        const startX = Math.max(0, window.innerWidth / 2 - 120);
-        const startY = Math.max(0, window.innerHeight * 0.38 - 30);
-        el.style.transform = `translate3d(${startX}px, ${startY}px, 0) scale(1.8)`;
-        return;
-      }
-
-      // Progress over scroll 5px to 280px
-      const maxScroll = 280;
-      const progress = Math.min(1, Math.max(0, (scrollY - 5) / (maxScroll - 5)));
-
-      // Cubic ease-out
-      const ease = 1 - Math.pow(1 - progress, 2.5);
-
-      // Starting point: centered in hero section
-      const startX = Math.max(0, window.innerWidth / 2 - 120);
-      const startY = Math.max(0, window.innerHeight * 0.38 - 30);
-
-      // Current position gliding towards (0, 0) at top-left
-      const currentX = startX * (1 - ease);
-      const currentY = startY * (1 - ease);
-      const currentScale = 1 + 0.8 * (1 - ease);
-
-      // Opacity fades in as it begins travelling
-      const opacity = Math.min(1, progress / 0.45);
-
-      el.style.opacity = opacity.toFixed(3);
-      el.style.transform = `translate3d(${currentX.toFixed(1)}px, ${currentY.toFixed(1)}px, 0) scale(${currentScale.toFixed(3)})`;
-      el.style.transformOrigin = 'left top';
-      el.style.pointerEvents = progress > 0.7 ? 'auto' : 'none';
-    };
-
-    const onScrollOrResize = () => {
-      if (rafId) return;
-      rafId = requestAnimationFrame(() => {
-        rafId = null;
-        updateLogoPosition();
-      });
-    };
-
-    updateLogoPosition();
-
-    window.addEventListener('scroll', onScrollOrResize, { passive: true });
-    window.addEventListener('resize', onScrollOrResize, { passive: true });
-
-    return () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', onScrollOrResize);
-      window.removeEventListener('resize', onScrollOrResize);
-    };
-  }, []);
-
-  // When open changes, update logo visibility immediately
-  useEffect(() => {
-    const el = logoRef.current;
-    if (!el) return;
-    if (open) {
-      el.style.opacity = '1';
-      el.style.transform = 'translate3d(0, 0, 0) scale(1)';
-      el.style.pointerEvents = 'auto';
-    } else {
-      const scrollY = window.scrollY || 0;
-      if (scrollY <= 5) {
-        el.style.opacity = '0';
-        el.style.pointerEvents = 'none';
-      }
-    }
-  }, [open]);
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
@@ -227,7 +133,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
     const panelStart = offscreen;
 
     if (itemEls.length) gsap.set(itemEls, { yPercent: 140, rotate: 10 });
-    if (numberEls.length) gsap.set(numberEls, { ['--sm-num-opacity' as any]: 0 });
+    if (numberEls.length) gsap.set(numberEls, { '--sm-num-opacity': 0 });
     if (socialTitle) gsap.set(socialTitle, { opacity: 0 });
     if (socialLinks.length) gsap.set(socialLinks, { y: 25, opacity: 0 });
 
@@ -261,7 +167,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
       if (numberEls.length) {
         tl.to(
           numberEls,
-          { duration: 0.6, ease: 'power2.out', ['--sm-num-opacity' as any]: 1, stagger: { each: 0.08, from: 'start' } },
+          { duration: 0.6, ease: 'power2.out', '--sm-num-opacity': 1, stagger: { each: 0.08, from: 'start' } },
           itemsStart + 0.1
         );
       }
@@ -333,7 +239,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
         const numberEls = Array.from(
           panel.querySelectorAll('.sm-panel-list[data-numbering] .sm-panel-item')
         ) as HTMLElement[];
-        if (numberEls.length) gsap.set(numberEls, { ['--sm-num-opacity' as any]: 0 });
+        if (numberEls.length) gsap.set(numberEls, { '--sm-num-opacity': 0 });
 
         const socialTitle = panel.querySelector('.sm-socials-title') as HTMLElement | null;
         const socialLinks = Array.from(panel.querySelectorAll('.sm-socials-link')) as HTMLElement[];
@@ -485,7 +391,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
         className={
           (className ? className + ' ' : '') + 'staggered-menu-wrapper pointer-events-none relative w-full h-full z-40'
         }
-        style={accentColor ? ({ ['--sm-accent' as any]: accentColor } as React.CSSProperties) : undefined}
+        style={accentColor ? ({ '--sm-accent': accentColor } as React.CSSProperties) : undefined}
         data-position={position}
         data-open={open || undefined}
       >
@@ -496,7 +402,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
         >
           {(() => {
             const raw = colors && colors.length ? colors.slice(0, 4) : ['#1a0f07', '#3d200e', '#090604'];
-            let arr = [...raw];
+            const arr = [...raw];
             if (arr.length >= 3) {
               const mid = Math.floor(arr.length / 2);
               arr.splice(mid, 1);
@@ -515,35 +421,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
           className="staggered-menu-header absolute top-0 left-0 w-full flex items-center justify-between p-[1.5em_2em] bg-transparent pointer-events-none z-20"
           aria-label="Main navigation header"
         >
-          <a
-            ref={logoRef}
-            href="#hero"
-            style={{ opacity: 0, pointerEvents: 'none', willChange: 'transform, opacity' }}
-            className="sm-logo flex items-center select-none cursor-pointer transition-none"
-            aria-label="HackJNU 5.0 Home"
-          >
-            {logoUrl ? (
-              <img
-                src={logoUrl}
-                alt="Logo"
-                className="sm-logo-img block h-8 w-auto object-contain"
-                draggable={false}
-                width={110}
-                height={24}
-              />
-            ) : (
-              <div className="flex items-center gap-2.5">
-                <div className="relative w-8 h-8 flex items-center justify-center">
-                  <div className="absolute inset-0 rounded-full border border-amber-500/40 rotate-45" />
-                  <div className="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-amber-600 to-orange-400 shadow-[0_0_12px_rgba(245,158,11,0.9)]" />
-                </div>
-                <span className="font-dune text-base sm:text-lg font-bold tracking-[0.2em] text-[#f5e6d3]">
-                  HACKJNU <span className="text-amber-500 font-sans font-bold">5.0</span>
-                </span>
-              </div>
-            )}
-          </a>
-
+          <HackJnuLogo />
           <button
             ref={toggleBtnRef}
             className={`sm-toggle relative inline-flex items-center gap-[0.4rem] bg-transparent border-0 cursor-pointer font-medium leading-none overflow-visible pointer-events-auto ${
@@ -658,8 +536,6 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
 .sm-scope .staggered-menu-wrapper { position: relative; width: 100%; height: 100%; z-index: 40; pointer-events: none; }
 .sm-scope .staggered-menu-header { position: absolute; top: 0; left: 0; width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 1.5em 2em; background: transparent; pointer-events: none; z-index: 20; }
 .sm-scope .staggered-menu-header > * { pointer-events: auto; }
-.sm-scope .sm-logo { display: flex; align-items: center; user-select: none; }
-.sm-scope .sm-logo-img { display: block; height: 32px; width: auto; object-fit: contain; }
 .sm-scope .sm-toggle { position: relative; display: inline-flex; align-items: center; gap: 0.4rem; background: transparent; border: none; cursor: url("/hand-cursor.png") 13 12, pointer; color: #f5e6d3; font-weight: 500; line-height: 1; overflow: visible; }
 .sm-scope .sm-toggle:hover { color: var(--sm-accent, #f59e0b); filter: drop-shadow(0 0 7px #f59e0b66); }
 .sm-scope .sm-toggle:focus-visible { outline: 2px solid #f59e0baa; outline-offset: 4px; border-radius: 4px; }
@@ -672,7 +548,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
 .sm-scope .sm-icon-line { position: absolute; left: 50%; top: 50%; width: 100%; height: 2px; background: currentColor; border-radius: 2px; transform: translate(-50%, -50%); will-change: transform; }
 .sm-scope .sm-line { display: none !important; }
 .sm-scope .staggered-menu-panel { position: absolute; top: 0; right: 0; width: clamp(340px, 46vw, 560px); height: 100%; background: #0c0704f5; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); display: flex; flex-direction: column; padding: 6em 3em 3em 3em; overflow-y: auto; z-index: 10; box-shadow: -15px 0 50px rgba(0,0,0,0.85); border-left: 1px solid rgba(245, 158, 11, 0.25); }
-.sm-scope [data-position='left'] .staggered-menu-panel { right: auto; left: 0; }
+.sm-scope [data-position='left'] .staggered-menu-panel { right: auto; left: 0; border-left: 0; border-right: 1px solid #f59e0b40; box-shadow: 15px 0 50px #000b; }
 .sm-scope .sm-prelayers { position: absolute; top: 0; right: 0; bottom: 0; width: clamp(340px, 46vw, 560px); pointer-events: none; z-index: 5; }
 .sm-scope [data-position='left'] .sm-prelayers { right: auto; left: 0; }
 .sm-scope .sm-prelayer { position: absolute; top: 0; right: 0; height: 100%; width: 100%; transform: translateX(0); }

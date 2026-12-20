@@ -7,24 +7,28 @@ import ContactLinks from "./ContactLinks";
 
 const faqs = [
   {
-    q: "Who can participate in HackJNU 5.0?",
-    a: "HackJNU 5.0 is open to all undergraduate and postgraduate students from JNU and other recognized institutions.",
+    q: "Who can take part?",
+    a: "Undergraduate and postgraduate students aged 18 or older can join in teams of 2–4. Each member needs a valid student ID.",
   },
   {
-    q: "What is the team size?",
-    a: "You can participate solo or in a team of up to four students. You can also find teammates through our Discord community.",
+    q: "How does shortlisting work?",
+    a: "Register and submit your idea deck by 18 January. The first shortlist comes out on 20 January. On 29 January at 6 PM, the organizers select teams for Day 2.",
   },
   {
-    q: "Is there a registration fee?",
-    a: "Registration and participation are free. Shortlisted teams receive meals, workspace, Wi-Fi and hacker kits.",
+    q: "What does it cost and what should I bring?",
+    a: "Participation is free. Bring your laptop, charger and student ID. The organizers provide meals, snacks, drinks and workspace.",
   },
   {
-    q: "Can I work on a previous project?",
-    a: "Build your project during the 24-hour hackathon. You may use open-source tools and public APIs with disclosure.",
+    q: "Can we build on an existing project?",
+    a: "Start your project at the event. You can use existing libraries, frameworks and APIs, but you must write your own project code during the hackathon.",
   },
   {
-    q: "What are the judging criteria?",
-    a: "Judges score originality (30%), technical depth (30%), practical impact (20%) and the presentation and demo (20%).",
+    q: "Will mentors be available?",
+    a: "Yes. Mentors will help you refine your idea and work through technical problems during the hackathon.",
+  },
+  {
+    q: "How will judges evaluate our demo?",
+    a: "Show the judges what you built, how it works and who it helps. They assess originality, technical implementation, design and potential impact.",
   },
 ];
 
@@ -33,7 +37,7 @@ export default function FaqSection() {
 
   return (
     <section className="event-section">
-      <SectionHeading title="Frequently Asked Questions" subtitle="Got questions? We’ve got answers." />
+      <SectionHeading title="Frequently Asked Questions" subtitle="29–30 January 2027 · JNU Convention Centre, New Delhi" />
       <div className="faq-columns">
         <div className="questions">
           {faqs.map(({ q, a }, index) => (
@@ -54,12 +58,12 @@ export default function FaqSection() {
         </div>
         <aside>
           <h3>Get in touch</h3>
-          <p>For any queries or collaborations, reach out to us.</p>
+          <p>For registration help or collaborations, contact the organizing team.</p>
           <ContactLinks />
         </aside>
       </div>
-      <a className="register-link" href="https://hackjnu40.vercel.app/" target="_blank" rel="noopener noreferrer">
-        Register Interest <ArrowUpRight aria-hidden="true" />
+      <a className="register-link" href="https://www.google.com/maps/search/?api=1&query=JNU+Convention+Centre+New+Delhi" target="_blank" rel="noopener noreferrer">
+        Get directions <ArrowUpRight aria-hidden="true" />
       </a>
     </section>
   );

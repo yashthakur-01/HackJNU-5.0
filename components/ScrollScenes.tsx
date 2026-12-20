@@ -19,6 +19,13 @@ export function currentScene() {
   return 0;
 }
 
+// A content change can trigger the sandstorm without changing the WebGL texture.
+export function showingSceneDetail(index: number) {
+  const next = sectionsMeta[index].next;
+  const marker = next && document.getElementById(next);
+  return !!marker && marker.getBoundingClientRect().top <= 1;
+}
+
 // Play each entrance once. Content stays readable without JS or motion support.
 function observeEntrances(root: HTMLElement) {
   if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -45,10 +52,15 @@ export default function ScrollScenes({ scenes }: { scenes: Record<string, ReactN
   const animated = useContext(AnimatedScenes);
   const root = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
+  const [second, setSecond] = useState(false);
 
   useEffect(() => {
     if (!animated) return observeEntrances(root.current!);
-    const sync = () => setActive(currentScene());
+    const sync = () => {
+      const index = currentScene();
+      setActive(index);
+      setSecond(showingSceneDetail(index));
+    };
     const observer = new ResizeObserver(sync);
     const tracks = root.current!.children;
     for (const track of tracks) observer.observe(track);
@@ -64,8 +76,9 @@ export default function ScrollScenes({ scenes }: { scenes: Record<string, ReactN
 
   return (
     <div ref={root} className="scroll-scenes">
-      {sectionsMeta.map(({ id, bg }, index) => (
-        <div id={id} key={id} className="scene-track" data-active={active === index}>
+      {sectionsMeta.map(({ id, bg, next }, index) => (
+        <div id={id} key={id} className={next ? "scene-track paired-scene" : "scene-track"}
+          data-active={active === index} data-second={next && (active > index || (active === index && second))}>
           {!animated && (
             <Image
               className="scene-backdrop"
@@ -77,9 +90,11 @@ export default function ScrollScenes({ scenes }: { scenes: Record<string, ReactN
               fetchPriority={index === 0 ? "high" : "low"}
             />
           )}
+          {animated && next && <div id={next} className="scene-marker" />}
           <div className="scene-pane">
             <SceneActive.Provider value={!animated || active === index}>
               {scenes[id]}
+              {next && <div id={animated ? undefined : next} className="scene-detail">{scenes[next]}</div>}
             </SceneActive.Provider>
           </div>
         </div>

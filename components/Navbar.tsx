@@ -1,6 +1,7 @@
 "use client";
 
 import { useContext, useRef } from "react";
+import HackJnuLogo from "./HackJnuLogo";
 import dynamic from "next/dynamic";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { AnimatedScenes } from "./Experience";
@@ -12,8 +13,9 @@ const navItems = [
   { name: "About", id: "about" },
   { name: "Themes", id: "themes" },
   { name: "Timeline", id: "timeline" },
-  { name: "Prizes", id: "prizes" },
   { name: "Rules", id: "rules" },
+  { name: "Prizes", id: "prizes" },
+  { name: "Sponsors", id: "sponsors" },
   { name: "Organizers", id: "organizers" },
   { name: "FAQ", id: "faq" },
 ];
@@ -25,7 +27,7 @@ const staggeredMenuItems = navItems.map((item) => ({
 }));
 
 const staggeredSocialItems = [
-  { label: "Discord", link: "https://discord.gg/tpESQ4z6" },
+  { label: "Discord", link: "https://discord.gg/CfwddpnpG6" },
   { label: "LinkedIn", link: "https://www.linkedin.com/company/hackjnu-4-0/" },
   { label: "Instagram", link: "https://www.instagram.com/hackjnu4.0/?hl=en" },
   { label: "Email", link: "mailto:hackjnu@jnu.ac.in" },
@@ -37,9 +39,7 @@ function CompactMenu() {
 
   return (
     <header className="compact-header">
-      <a href="#hero" aria-label="HackJNU 5.0 Home" className="font-dune">
-        HackJNU <span>5.0</span>
-      </a>
+      <HackJnuLogo />
       <button type="button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
         Menu <Menu size={20} />
       </button>

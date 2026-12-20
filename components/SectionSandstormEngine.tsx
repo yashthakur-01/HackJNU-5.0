@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import { currentScene } from "./ScrollScenes";
+import { sectionsMeta } from "./sectionsMeta";
+import { currentScene, showingSceneDetail } from "./ScrollScenes";
 
 interface Grain {
   x: number;
@@ -32,6 +33,7 @@ export default function SectionSandstormEngine() {
 
     // Track active section and transition trigger
     let lastSectionIdx = 0;
+    let lastDetail = false;
     let stormIntensity = 0; // 0 = idle/calm, 1 = peak sandstorm
     let targetStormIntensity = 0;
 
@@ -47,13 +49,15 @@ export default function SectionSandstormEngine() {
       lastScrollTime = now;
 
       const currentIdx = currentScene();
+      const detail = showingSceneDetail(currentIdx);
 
       // If user crossed from one section to another OR is scrolling rapidly through sections
-      if (currentIdx !== lastSectionIdx) {
+      if (currentIdx !== lastSectionIdx || detail !== lastDetail) {
+        lastDetail = detail;
         lastSectionIdx = currentIdx;
         // Trigger realistic sandstorm burst when entering new section
         targetStormIntensity = Math.min(1.0, targetStormIntensity + 0.85);
-      } else if (velocity > 1.2) {
+      } else if (velocity > 1.2 && !sectionsMeta[currentIdx].next) {
         // Boost intensity when scrolling with momentum
         targetStormIntensity = Math.min(1.0, targetStormIntensity + velocity * 0.12);
       }

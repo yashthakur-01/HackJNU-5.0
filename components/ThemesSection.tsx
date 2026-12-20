@@ -1,21 +1,21 @@
-import { Cpu, Layers, Leaf, ShieldCheck, RadioTower, Boxes, Users, Infinity } from "lucide-react";
+import { Landmark, School, Leaf, ShieldCheck, RadioTower, Boxes, Sparkles, Infinity } from "lucide-react";
 import SectionHeading from "./SectionHeading";
 
 const themes = [
-  { icon: Cpu, title: "AI & Machine Learning", detail: "Intelligent systems for real-world impact" },
-  { icon: Layers, title: "FinTech", detail: "Innovations in finance, payments and inclusion" },
-  { icon: Leaf, title: "Climate & Sustainability", detail: "Tech for a cleaner, greener planet" },
-  { icon: ShieldCheck, title: "Cybersecurity", detail: "Secure systems for a safer digital world" },
-  { icon: RadioTower, title: "IoT & Smart Systems", detail: "Connected devices for smarter living" },
-  { icon: Boxes, title: "Blockchain & Web3", detail: "Decentralized and trustless solutions" },
-  { icon: Users, title: "HealthTech", detail: "Technology for better and accessible healthcare" },
-  { icon: Infinity, title: "Open Innovation", detail: "Ideas beyond boundaries (open track)" },
+  { icon: Landmark, title: "Governance & Policy", detail: "Make public services easier to access and track." },
+  { icon: School, title: "Smart Campuses", detail: "Use AI to cut waste in campus infrastructure." },
+  { icon: Leaf, title: "Climate Tech", detail: "Monitor air, water or changing ecosystems." },
+  { icon: Sparkles, title: "Generative AI", detail: "Help people create, research or automate daily tasks." },
+  { icon: ShieldCheck, title: "Cybersecurity", detail: "Protect sensitive data and national security systems." },
+  { icon: RadioTower, title: "Rural AI & IoT", detail: "Connect farms and rural communities with smart devices." },
+  { icon: Boxes, title: "Blockchain", detail: "Build transparent records people can verify." },
+  { icon: Infinity, title: "Open Innovation", detail: "Choose a problem outside the other seven themes." },
 ];
 
 export default function ThemesSection() {
   return (
     <section className="event-section">
-      <SectionHeading title="Themes" subtitle="Explore diverse problem spaces and build impactful solutions." />
+      <SectionHeading title="Themes" subtitle="Choose one of eight themes for your team’s prototype." />
       <ul className="theme-grid">
         {themes.map(({ icon: Icon, title, detail }) => (
           <li key={title} className="amber-panel">

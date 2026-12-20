@@ -149,3 +149,45 @@
 
 /* Preserve a strip of sand below the route for the burrowing creature. */
 #timeline .event-section { padding-bottom: 13svh; }
+
+/* Keep both views in the same space so switching never moves the next scene. */
+.timeline-views {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+}
+.timeline-views > * { grid-area: 1 / 1; }
+.timeline-views > [aria-hidden="true"] { visibility: hidden; }
+#timeline .scene-link { cursor: pointer; min-width: 14em; justify-content: center; }
+
+.schedule-days {
+  width: min(92%, 58em);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.4em;
+  text-align: left;
+  text-wrap: pretty;
+}
+.schedule-days .amber-panel { padding: 1.3em; }
+.schedule-days h3 { color: var(--gold); font-size: 1.18em; margin-bottom: .7em; }
+.schedule-days dt { color: #efc994; font-variant-numeric: tabular-nums; }
+.schedule-days dl > div {
+  display: grid;
+  grid-template-columns: 5.6em 1fr;
+  padding-block: .66em;
+  border-top: 1px solid #e8ac5638;
+}
+@media (max-width: 760px) {
+  .schedule-days { grid-template-columns: 1fr; }
+  .schedule-days .amber-panel { padding: 1em; }
+  #timeline .event-section { display: flex; flex-direction: column; align-items: center; }
+  #timeline .scene-link { order: 1; margin: 0 0 1.2em; }
+  #timeline .timeline-views { order: 2; }
+  #timeline .event-section h2.font-dune { font-size: clamp(1rem, 4.7vw, 1.55rem); }
+}
+.animated-scenes .schedule-days { font-size: min(1em, 2.2svh); }
+.animated-scenes #timeline .event-section { padding-block: 10svh 7svh; }
+.animated-scenes #timeline .event-heading { margin-bottom: 2em; }
+.animated-scenes .route-map { font-size: min(1em, 2.1svh); }

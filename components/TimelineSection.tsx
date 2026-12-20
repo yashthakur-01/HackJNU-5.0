@@ -1,7 +1,7 @@
 "use client";
 
 import { useContext, useEffect, useRef, useState } from "react";
-import { Lightbulb, SquareCheck, CodeXml, Trophy } from "lucide-react";
+import { Lightbulb, SquareCheck, CodeXml, Trophy, CalendarDays, ArrowLeft } from "lucide-react";
 import { AnimatedScenes } from "./Experience";
 import DesertGuide from "./DesertGuide";
 import { SceneActive } from "./ScrollScenes";
@@ -9,10 +9,33 @@ import SectionHeading from "./SectionHeading";
 import "./TimelineSection.css";
 
 const stages = [
-  { icon: Lightbulb, title: "Idea Submission", detail: "Submit your idea online" },
-  { icon: SquareCheck, title: "Shortlisting", detail: "Evaluation & team confirmation" },
-  { icon: CodeXml, title: "Hackathon (Day 1)", detail: "Kick-off & 24-hour build" },
-  { icon: Trophy, title: "Hackathon (Day 2)", detail: "Final demos, judging & awards" },
+  { icon: Lightbulb, title: "Registration", detail: "Register and submit your idea deck", date: "18 Jan" },
+  { icon: SquareCheck, title: "Shortlist", detail: "Selected teams announced", date: "20 Jan" },
+  { icon: CodeXml, title: "Day 1", detail: "Check in and start building", date: "29 Jan" },
+  { icon: Trophy, title: "Day 2", detail: "Submit, demo and celebrate", date: "30 Jan" },
+];
+
+const schedule = [
+  {
+    day: "Day 1 · Friday, 29 January",
+    sessions: [
+      ["9:00 AM", "Check-in, opening ceremony and start of hacking"],
+      ["1:00 PM", "Lunch"],
+      ["4:00 PM", "High tea"],
+      ["6:00 PM", "Shortlist for Day 2"],
+    ],
+  },
+  {
+    day: "Day 2 · Saturday, 30 January",
+    sessions: [
+      ["8:00 AM", "Breakfast"],
+      ["1:00 PM", "Lunch"],
+      ["3:00 PM", "Submissions close"],
+      ["3:30 PM", "Project demos"],
+      ["5:30 PM", "Awards"],
+      ["6:00 PM", "Closing ceremony"],
+    ],
+  },
 ];
 
 // Three equal arcs join the four card centers.
@@ -23,6 +46,7 @@ export default function TimelineSection() {
   const active = useContext(SceneActive) && animated;
   const map = useRef<HTMLDivElement>(null);
   const path = useRef<SVGPathElement>(null);
+  const [showSchedule, setShowSchedule] = useState(false);
   const [checkpoint, setCheckpoint] = useState(0);
 
   useEffect(() => {
@@ -46,6 +70,7 @@ export default function TimelineSection() {
       const point = line.getPointAtLength(length * fraction);
       route.style.setProperty("--along", point.x / 10 + "%");
       route.style.setProperty("--across", point.y + "%");
+      line.dataset.progress = String(fraction);
       line.style.strokeDashoffset = String(1 - fraction);
       setCheckpoint(Math.floor(fraction * (stages.length - 1) + 0.06));
     };
@@ -76,7 +101,7 @@ export default function TimelineSection() {
 
     const update = () => {
       const bounds = track.getBoundingClientRect();
-      const travel = bounds.height - pane.clientHeight;
+      const travel = pane.clientHeight;
       target = Math.min(1, Math.max(0, (-bounds.top / Math.max(1, travel) - 0.08) / 0.8));
       if (!frame) {
         lastTime = performance.now();
@@ -101,30 +126,60 @@ export default function TimelineSection() {
 
   return (
     <section className="event-section">
-      <SectionHeading title="Timeline" subtitle="Key stages of HackJNU 5.0. Detailed dates will be announced soon." />
-      <div className="route-map" ref={map}>
-        <div className="route-trail" aria-hidden="true">
-          <svg viewBox="0 0 1000 100" preserveAspectRatio="none">
-            <g>
-              <path d={trail} className="route-base" />
-              <path d={trail} ref={path} className="route-progress" pathLength="1" />
-            </g>
-          </svg>
-          {animated && <DesertGuide checkpoint={checkpoint} />}
+      <SectionHeading
+        title={showSchedule ? "Daily schedule" : "Timeline"}
+        subtitle={showSchedule
+          ? "JNU Convention Centre · January 2027 · All times in IST"
+          : "Provisional schedule · January 2027 · All times in IST"}
+      />
+      <div className="timeline-views">
+        <div className="route-map" ref={map} aria-hidden={showSchedule}>
+          <div className="route-trail" aria-hidden="true">
+            <svg viewBox="0 0 1000 100" preserveAspectRatio="none">
+              <g>
+                <path d={trail} className="route-base" />
+                <path d={trail} ref={path} className="route-progress" pathLength="1" />
+              </g>
+            </svg>
+            {animated && <DesertGuide checkpoint={checkpoint} />}
+          </div>
+          <ol className="milestones">
+            {stages.map(({ icon: Icon, title, detail, date }, index) => (
+              <li key={title} data-reached={animated && index <= checkpoint} aria-current={animated && index === checkpoint ? "step" : undefined}>
+                <div className="amber-panel">
+                  <Icon aria-hidden="true" />
+                  <h3>{title}</h3>
+                  <p>{detail}</p>
+                  <span>{date}</span>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
-        <ol className="milestones">
-          {stages.map(({ icon: Icon, title, detail }, index) => (
-            <li key={title} data-reached={animated && index <= checkpoint} aria-current={animated && index === checkpoint ? "step" : undefined}>
-              <div className="amber-panel">
-                <Icon aria-hidden="true" />
-                <h3>{title}</h3>
-                <p>{detail}</p>
-                <span>TBA</span>
-              </div>
-            </li>
+        <div className="schedule-days" id="schedule" aria-hidden={!showSchedule}>
+          {schedule.map(({ day, sessions }) => (
+            <div key={day} className="amber-panel">
+              <h3>{day}</h3>
+              <dl>
+                {sessions.map(([time, event]) => (
+                  <div key={time}><dt>{time}</dt><dd>{event}</dd></div>
+                ))}
+              </dl>
+            </div>
           ))}
-        </ol>
+        </div>
       </div>
+      <button
+        type="button"
+        className="scene-link dune-btn-outline"
+        aria-controls="schedule"
+        aria-expanded={showSchedule}
+        onClick={() => setShowSchedule(value => !value)}
+      >
+        {showSchedule
+          ? <><ArrowLeft aria-hidden="true" /> Back to timeline</>
+          : <><CalendarDays aria-hidden="true" /> View daily schedule</>}
+      </button>
     </section>
   );
 }

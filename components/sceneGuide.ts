@@ -7,7 +7,7 @@ const poses = {
   themes:     { cell: 1, pivot: [267, 483], x: .044, ground: .855, size: .137 },
   prizes:     { cell: 2, pivot: [277, 490], x: .951, ground: .881, size: .155 },
   rules:      { cell: 3, pivot: [250, 501], x: .107, ground: .856, size: .205 },
-  organizers: { cell: 4, pivot: [245, 500], x: .391, ground: .968, size: .176 },
+  sponsors: { cell: 4, pivot: [245, 500], x: .391, ground: .968, size: .176 },
   faq:        { cell: 5, pivot: [264, 503], x: .919, ground: .815, size: .142 },
 };
 
@@ -150,7 +150,7 @@ export function createSceneGuide(loader: THREE.TextureLoader) {
     let { x, ground, size } = pose;
     if (narrow) {
       // The side ledges are cropped in portrait. Use the exposed foreground.
-      x = scene === "organizers" ? .32 : scene === "rules" ? .25 : .76;
+      x = scene === "sponsors" ? .32 : scene === "rules" ? .25 : .76;
       ground = .966;
       size = Math.min(.135, .26*w/h);
     }
