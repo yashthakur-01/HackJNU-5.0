@@ -1,6 +1,7 @@
 "use client";
 
 import { useContext, useRef } from "react";
+import { event } from "@/app/event";
 import HackJnuLogo from "./HackJnuLogo";
 import dynamic from "next/dynamic";
 import { ArrowUpRight, Menu, X } from "lucide-react";
@@ -45,10 +46,14 @@ function CompactMenu() {
       </button>
       <dialog ref={dialog} aria-label="Site navigation">
         <button type="button" onClick={close}>Close <X size={20} /></button>
+        <p className="menu-event">
+          <strong>{event.name} · {event.dates}</strong>
+          Free entry · Teams of 2–4 · Students aged 18+
+        </p>
         <nav aria-label="Main">
           {navItems.map(({ id, name }) => (
             <a key={id} href={`#${id}`} onClick={close}>
-              {name} <ArrowUpRight size={20} aria-hidden="true" />
+              {id === "rules" ? "Rules & eligibility" : name} <ArrowUpRight size={20} aria-hidden="true" />
             </a>
           ))}
         </nav>

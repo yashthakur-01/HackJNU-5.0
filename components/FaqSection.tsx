@@ -1,5 +1,6 @@
 "use client";
 
+import { event } from "@/app/event";
 import { useState } from "react";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import SectionHeading from "./SectionHeading";
@@ -37,7 +38,7 @@ export default function FaqSection() {
 
   return (
     <section className="event-section">
-      <SectionHeading title="Frequently Asked Questions" subtitle="29–30 January 2027 · JNU Convention Centre, New Delhi" />
+      <SectionHeading title="Frequently Asked Questions" subtitle={`${event.dates} · ${event.venue}, New Delhi`} />
       <div className="faq-columns">
         <div className="questions">
           {faqs.map(({ q, a }, index) => (
@@ -62,7 +63,7 @@ export default function FaqSection() {
           <ContactLinks />
         </aside>
       </div>
-      <a className="register-link" href="https://www.google.com/maps/search/?api=1&query=JNU+Convention+Centre+New+Delhi" target="_blank" rel="noopener noreferrer">
+      <a className="register-link" href={event.directions} target="_blank" rel="noopener noreferrer">
         Get directions <ArrowUpRight aria-hidden="true" />
       </a>
     </section>

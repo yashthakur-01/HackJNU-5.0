@@ -55,7 +55,7 @@ export default function OrganizersSection() {
                 <dt>{role}</dt>
                 <dd>
                   {members.map(([name, email]) => email
-                    ? <a key={name} href={`mailto:${email}`}>{name}</a>
+                    ? <a key={name} href={`mailto:${email}`}>{name}<span className="faculty-email">{email}</span></a>
                     : <span key={name}>{name}</span>)}
                 </dd>
               </div>

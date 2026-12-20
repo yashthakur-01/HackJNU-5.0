@@ -53,7 +53,13 @@ export default function HeroSection() {
 
           <div className="flex items-center gap-2 px-4 py-2 rounded-xl dune-panel shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
             <MapPin className="w-4 h-4 text-amber-400" />
-            <span className="tracking-wider uppercase font-semibold">{event.venue}, New Delhi</span>
+            {animated ? (
+              <span className="tracking-wider uppercase font-semibold">{event.venue}, New Delhi</span>
+            ) : (
+              <a href={event.directions} className="venue-link" target="_blank" rel="noopener noreferrer">
+                {event.venue}, New Delhi
+              </a>
+            )}
           </div>
 
           <div className="flex items-center gap-2 px-4 py-2 rounded-xl dune-panel shadow-[0_4px_20px_rgba(0,0,0,0.5)]">

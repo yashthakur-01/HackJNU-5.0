@@ -36,6 +36,7 @@ export default function Countdown() {
 
   return (
     <div className="countdown" role="timer" aria-label="Time until check-in at 9 AM IST">
+      <small className="check-in-label">Check-in · 29 Jan · 9 AM IST</small>
       {units.map(([label, value]) => (
         <span key={label}><strong>{now === null ? "––" : String(value).padStart(2, "0")}</strong>{label}</span>
       ))}
