@@ -21,7 +21,7 @@ function tunnelGeometry() {
   return geometry;
 }
 
-export default function WormDive({ zoom, source }: { zoom: boolean; source: RefObject<HTMLImageElement | null> }) {
+export default function WormDive({ zoom, source, onUnavailable }: { zoom: boolean; onUnavailable: () => void; source: RefObject<HTMLImageElement | null> }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const start = useRef<(() => void) | null>(null);
 
@@ -30,9 +30,15 @@ export default function WormDive({ zoom, source }: { zoom: boolean; source: RefO
     const target = canvas.current;
     if (!image || !target || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     // CSS keeps the same camera pass if a second WebGL context isn't available.
-    const context = target.getContext("webgl2", { antialias: false });
-    if (!context) return;
-    const renderer = new THREE.WebGLRenderer({ canvas: target, context, antialias: false });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      const context = target.getContext("webgl2", { antialias: false });
+      if (!context) return;
+      renderer = new THREE.WebGLRenderer({ canvas: target, context, antialias: false });
+    } catch {
+      return;
+    }
+    target.addEventListener("webglcontextlost", onUnavailable);
     const camera = new THREE.PerspectiveCamera(75, 1, .025, 20);
     const scene = new THREE.Scene();
     const texture = new THREE.Texture(image);
@@ -96,9 +102,10 @@ export default function WormDive({ zoom, source }: { zoom: boolean; source: RefO
       tube.material.dispose();
       particles.geometry.dispose();
       particles.material.dispose();
+      target.removeEventListener("webglcontextlost", onUnavailable);
       renderer.dispose();
     };
-  }, [source]);
+  }, [source, onUnavailable]);
 
   useEffect(() => {
     if (zoom) start.current?.();

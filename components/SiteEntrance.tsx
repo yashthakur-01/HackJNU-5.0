@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import "./SiteEntrance.css";
+import TunnelFlight from "./TunnelFlight";
 
 // Only the desktop enhancements need client-only rendering. The loader itself
 // must be in the initial HTML, before the browser can paint the home page.
@@ -12,11 +13,11 @@ const ThreeDuneBackground = dynamic(() => import("./ThreeDuneBackground"), { ssr
 const SmoothScrollProvider = dynamic(() => import("./SmoothScrollProvider"), { ssr: false });
 const SectionSandstormEngine = dynamic(() => import("./SectionSandstormEngine"), { ssr: false });
 
-type Props = { main: RefObject<HTMLElement | null>; animated: boolean; webgl: boolean; desktopMedia: string;
+type Props = { main: RefObject<HTMLElement | null>; animated: boolean; context: WebGL2RenderingContext | null; desktopMedia: string;
   fallback: () => void; run: number; onReveal: (ready: boolean) => void;
 };
 
-export default function SiteEntrance({ main, animated, webgl, desktopMedia, fallback, run, onReveal }: Props) {
+export default function SiteEntrance({ main, animated, context, desktopMedia, fallback, run, onReveal }: Props) {
   const source = useRef<HTMLImageElement>(null);
   const [textures, setTextures] = useState(0);
   const [assets, setAssets] = useState(0);
@@ -27,7 +28,7 @@ export default function SiteEntrance({ main, animated, webgl, desktopMedia, fall
     setPhase("zoom");
   }
   const active = phase !== "done";
-  const progress = Math.floor(animated && webgl ? 70 * textures + 30 * assets : 100 * assets);
+  const progress = Math.floor(context ? 70 * textures + 30 * assets : 100 * assets);
   const [meter, setMeter] = useState(0);
 
   useEffect(() => {
@@ -44,7 +45,7 @@ export default function SiteEntrance({ main, animated, webgl, desktopMedia, fall
     // Limit mobile startup to the intro, the first background and the title.
     // Decoding every image here would also fetch the offscreen scenes.
     const images = document.querySelectorAll<HTMLImageElement>(
-      animated ? ".site-intro img" : ".site-intro img, #hero .scene-backdrop"
+      context ? ".site-intro img" : ".site-intro img, .wind-scene[data-scene=hero] picture img"
     );
     const pending = [
       document.fonts.load('1em "Dune Rise"'),
@@ -59,7 +60,7 @@ export default function SiteEntrance({ main, animated, webgl, desktopMedia, fall
       cancelled = true;
       page.removeAttribute("inert");
     };
-  }, [active, animated, main]);
+  }, [active, context, main]);
 
   // The title materializes as the camera clears the jaws, not behind the intro.
   useEffect(() => {
@@ -68,6 +69,13 @@ export default function SiteEntrance({ main, animated, webgl, desktopMedia, fall
     const timer = window.setTimeout(() => onReveal(true), 1810);
     return () => window.clearTimeout(timer);
   }, [phase, onReveal]);
+
+  // A driver may create a context but never produce its first frame.
+  useEffect(() => {
+    if (!context || textures) return;
+    const timer = window.setTimeout(fallback, 5000);
+    return () => window.clearTimeout(timer);
+  }, [context, textures, fallback]);
 
   const complete = meter === 100;
   useEffect(() => {
@@ -98,7 +106,8 @@ export default function SiteEntrance({ main, animated, webgl, desktopMedia, fall
               <source media={desktopMedia} srcSet="/textures/intro-depth.webp" />
               <Image ref={source} src="/textures/intro-depth-small.webp" alt="" fill sizes="(max-width: 600px) 320px, 80vw" loading="eager" />
             </picture>
-            {animated && webgl && <WormDive source={source} zoom={phase === "zoom"} />}
+            {context ? <WormDive source={source} zoom={phase === "zoom"} onUnavailable={fallback} />
+              : phase === "zoom" && <TunnelFlight source={source} />}
             <div className="worm-maw">
               <picture>
                 <source media={desktopMedia} srcSet="/textures/intro-maw.webp" />
@@ -124,7 +133,7 @@ export default function SiteEntrance({ main, animated, webgl, desktopMedia, fall
       )}
       {animated && (
         <SmoothScrollProvider>
-          {webgl && <ThreeDuneBackground onProgress={setTextures} onUnavailable={fallback} />}
+          {context && <ThreeDuneBackground context={context} onProgress={setTextures} onUnavailable={fallback} />}
         </SmoothScrollProvider>
       )}
       {phase === "done" && <SectionSandstormEngine />}

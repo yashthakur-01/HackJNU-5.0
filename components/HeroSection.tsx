@@ -3,7 +3,6 @@
 import { lazy, Suspense, useContext } from "react";
 import { event, links } from "@/app/event";
 import Countdown from "./Countdown";
-import Image from "next/image";
 import { AnimatedScenes, Intro } from "./Experience";
 import { RotateCcw, Calendar, MapPin, Clock, ArrowDown, ArrowUpRight } from "lucide-react";
 
@@ -26,7 +25,13 @@ export default function HeroSection() {
               <Suspense fallback="HACKJNU">
                 {webgl ? <HeroVapor /> : <VaporText text="HACKJNU" />}
               </Suspense>
-            ) : "HACKJNU"}
+            ) : (
+              <span className="sand-title" aria-label="HACKJNU">
+                {Array.from("HACKJNU", (letter, i) => (
+                  <span key={i} aria-hidden="true" style={{ animationDelay: i * 65 + "ms" }}>{letter}</span>
+                ))}
+              </span>
+            )}
           </h1>
           <div className="hero-edition text-3xl sm:text-4xl md:text-5xl font-sans tracking-[0.35em] text-amber-400 font-bold drop-shadow-[0_0_10px_#ff8200]">
             {animated && reveal ? (
@@ -92,19 +97,6 @@ export default function HeroSection() {
           </a>
         </div>
       </div>
-
-      {!animated && (
-        <div className="mobile-traveler" aria-hidden="true">
-          <Image
-            src="/textures/guide-walk.webp"
-            alt=""
-            width={192}
-            height={96}
-            fetchPriority="low"
-            onLoad={({ currentTarget }) => { currentTarget.dataset.ready = "true"; }}
-          />
-        </div>
-      )}
 
       <button type="button" className="replay-intro" onClick={replay}>
         <RotateCcw size={15} aria-hidden="true" /> Replay intro

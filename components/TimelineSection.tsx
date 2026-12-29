@@ -99,9 +99,11 @@ export default function TimelineSection() {
         const bounds = track.getBoundingClientRect();
         target = Math.min(1, Math.max(0, (-bounds.top / Math.max(1, pane.clientHeight) - .08) / .8));
       } else {
-        // Follow the vertical milestones on touch screens with native scrolling.
-        const bounds = route.getBoundingClientRect();
-        target = Math.min(1, Math.max(0, (innerHeight * .56 - bounds.top) / Math.max(1, bounds.height)));
+        // Travel through every stop while the map is pinned. On short
+        // displays the extra height also covers scrolling through the cards.
+        const bounds = track.getBoundingClientRect();
+        const span = Math.max(innerHeight * .4, bounds.height - innerHeight);
+        target = Math.min(1, Math.max(0, -bounds.top / span));
         if (current === target && line.dataset.progress) return;
       }
       if (!frame) {
@@ -110,15 +112,19 @@ export default function TimelineSection() {
       }
     };
     const measure = () => {
+      if (!animated) pane.style.setProperty("--map-height", pane.offsetHeight + "px");
       stridesPerRoute = Math.max(route.clientWidth, route.clientHeight) * 0.8 / Math.max(1, guide.offsetHeight);
       update();
     };
     measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(pane);
     current = target;
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", measure);
     return () => {
       window.removeEventListener("scroll", update);
+      observer.disconnect();
       window.removeEventListener("resize", measure);
       cancelAnimationFrame(frame);
       route.dataset.walking = "false";
@@ -146,7 +152,7 @@ export default function TimelineSection() {
           </div>
           <ol className="milestones">
             {stages.map(({ icon: Icon, title, detail, date }, index) => (
-              <li key={title} data-reached={animated && index <= checkpoint} aria-current={animated && index === checkpoint ? "step" : undefined}>
+              <li key={title} data-reached={index <= checkpoint} aria-current={index === checkpoint ? "step" : undefined}>
                 <div className="amber-panel">
                   <Icon aria-hidden="true" />
                   <h3>{title}</h3>

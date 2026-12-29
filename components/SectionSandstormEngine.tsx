@@ -38,6 +38,17 @@ export default function SectionSandstormEngine() {
     let stormIntensity = 0; // 0 = idle/calm, 1 = peak sandstorm
     let targetStormIntensity = 0;
 
+    // Brief eddies from a touch or a click. No gesture capture, no extra
+    // animation loop and no layout reads during pointer movement.
+    let touchX = 0, touchY = 0, touchStart = -Infinity;
+    const stir = (event: PointerEvent) => {
+      if (!event.isPrimary || motion.matches) return;
+      touchX = event.clientX;
+      touchY = event.clientY;
+      touchStart = performance.now();
+    };
+    window.addEventListener("pointerdown", stir, { passive: true });
+
     let lastScrollY = window.scrollY;
     let lastScrollTime = performance.now();
 
@@ -198,6 +209,20 @@ export default function SectionSandstormEngine() {
           ctx.restore();
         }
       }
+      const age = (now - touchStart) / 760;
+      if (age < 1) {
+        ctx.fillStyle = "#ffca74";
+        const spread = 1 - (1 - age) ** 3;
+        for (let j = 0; j < 36; j++) {
+          const angle = j * 2.4 + age * .72;
+          const depth = (j % 7 + 1) / 8;
+          const radius = (18 + 64 * depth) * spread;
+          const x = touchX + Math.cos(angle) * radius + age * 70;
+          const y = touchY + Math.sin(angle) * radius * .62 - age * 32;
+          ctx.globalAlpha = (1 - age) * (.45 + depth * .55);
+          ctx.fillRect(x, y, 1 + depth * 2, 1 + depth);
+        }
+      }
       ctx.globalAlpha = 1;
 
       animId = requestAnimationFrame(render);
@@ -222,6 +247,7 @@ export default function SectionSandstormEngine() {
       cancelAnimationFrame(animId);
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleResize);
+      window.removeEventListener("pointerdown", stir);
     };
   }, []);
 

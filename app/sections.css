@@ -527,26 +527,8 @@ main { overflow-x: clip; }
 @keyframes hint-scroll { 50% { transform: translateY(6px); } }
 
 /* Keep the content in document order on touch screens and with reduced motion. */
-.static-scenes .paired-scene .scene-backdrop {
-  position: sticky !important;
-  height: 100svh !important;
-  margin-bottom: -100svh;
-}
-.static-scenes .scene-track {
-  position: relative;
-  background: #100a06;
-  isolation: isolate;
-}
-.scene-backdrop {
-  object-fit: cover;
-  z-index: -1;
-  opacity: .52;
-  mask-image: linear-gradient(transparent, black 15%, black 82%, transparent);
-}
-#hero .scene-backdrop {
-  opacity: .84;
-  mask-image: linear-gradient(#0008, #0009 45%, black 78%, transparent);
-}
+.static-scenes .scene-track { position: relative; }
+.static-scenes .scene-pane { position: relative; z-index: 2; }
 /* Reserve space below the buttons for the traveler, even on short screens. */
 .static-scenes #hero section {
   --traveler-size: clamp(5rem, min(32vw, 16svh), 10rem);
@@ -688,6 +670,8 @@ html:has(.compact-header dialog[open]) { overflow: hidden; }
 }
 
 .mobile-traveler {
+  --traveler-size: clamp(5rem, min(32vw, 16svh), 10rem);
+  z-index: 1;
   position: absolute;
   bottom: 4svh;
   left: min(5vw, 9rem);
@@ -722,7 +706,7 @@ html:has(.compact-header dialog[open]) { overflow: hidden; }
   .mobile-traveler:has(img[data-ready]) { animation: traveler-arrive 1s linear; }
   .mobile-traveler img[data-ready] { animation: traveler-stride .8s steps(1) 1.25; }
   .static-scenes .hero-scroll svg { animation: hint-scroll 1.4s ease-in-out 3; }
-  .static-scenes .hero-wordmark { animation: mobile-rise .55s ease-out; }
+
   .static-scenes .entered,
   .compact-header dialog[open] nav,
   .static-scenes .questions p:not([hidden]) {
@@ -847,7 +831,7 @@ html:has(.compact-header dialog[open]) { overflow: hidden; }
   .static-scenes #hero section { padding-block: 4.25rem 5.5rem; --traveler-size: 4.5rem; }
   .static-scenes #hero :is(p, .hero-stats, .countdown, .hero-actions) { margin-top: .75rem; }
   .static-scenes #hero .hero-actions { gap: .4rem; }
-  .mobile-traveler { bottom: 1svh; }
+  .mobile-traveler { bottom: 1svh; --traveler-size: 4.5rem; }
 }
 .hackjnu-logo { gap: .55em; }
 .hackjnu-logo img { object-fit: contain; }
@@ -855,8 +839,7 @@ html:has(.compact-header dialog[open]) { overflow: hidden; }
 .logo-edition { margin-top: .28em; font-size: .7em; }
 @media (max-width: 700px) { .logo-wordmark { font-size: .72rem; } .hackjnu-logo img { width: 2.6rem; } }
 
-/* Keep the sticky scene backdrop positioned relative to the full track. */
-.scene-track > picture { display: contents; }
+
 .faq-columns .contact-links { gap: .5em; }
 .faq-columns .contact-links a { gap: .85em; }
 .footer-links, .event-footer .contact-links { gap: 1em; }
@@ -867,8 +850,7 @@ html:has(.compact-header dialog[open]) { overflow: hidden; }
   .static-scenes .hero-actions a { padding-inline: 1rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .static-scenes .scene-track { overflow: clip; }
-  .static-scenes .scene-backdrop { animation: desert-wind 18s ease-in-out infinite alternate; }
+
   .static-scenes .prize-stage.entered .prize-stone {
     animation: podium-rise 1.35s cubic-bezier(.3,.07,.18,1) backwards;
   }
@@ -881,35 +863,29 @@ html:has(.compact-header dialog[open]) { overflow: hidden; }
 }
 @keyframes podium-rise { from { transform: translateY(105%); } }
 
-/* Without WebGL2 keep sticky scenes, animated foregrounds and the original
-   art on screen. Only the active landscape and its neighbours are mounted. */
-.wind-scene {
+/* One viewport for the entire journey, independent of section height. */
+.landscapes {
   position: fixed;
   inset: 0;
-  pointer-events: none;
   overflow: hidden;
-  opacity: 0;
-  transition: opacity .98s ease;
+  pointer-events: none;
+  z-index: 0;
+  background: #160f09;
 }
-.wind-scene img {
-  object-fit: cover;
-  filter: saturate(1.12) brightness(.9);
-}
-[data-active="true"] > .wind-scene { opacity: 1; }
-[data-active="true"] > .wind-scene img {
-  animation: dune-reveal 1.15s ease-out, desert-wind 21s 1.15s ease-in-out infinite alternate;
-}
-.wind-scene::after {
-  content: "";
+.wind-scene, .wind-scene::after, .wind-scene picture {
   position: absolute;
   inset: 0;
+}
+.wind-scene { visibility: hidden; }
+.wind-scene[data-plane="back"] { visibility: visible; }
+.wind-scene[data-plane="front"] { visibility: visible; z-index: 1; }
+.wind-scene picture img { object-fit: cover; }
+.wind-scene::after {
+  content: "";
   background: linear-gradient(#0704016b,transparent 30%,#1d080330 58%,#10080040);
 }
 .wind-guide, .wind-encounter {
   position: absolute;
-  animation-play-state: paused;
-  opacity: 0;
-  transition: opacity .45s;
   z-index: 1;
 }
 .wind-guide {
@@ -921,32 +897,137 @@ html:has(.compact-header dialog[open]) { overflow: hidden; }
   transform-origin: 50% 98%;
   filter: drop-shadow(-8px 7px 4px #18060077);
 }
-[data-active="true"] > .wind-scene .wind-guide {
-  animation: guide-breathe 3s ease-in-out infinite alternate;
-  opacity: 1;
-  transition-delay: .78s;
-}
-#hero .wind-guide { width: min(29vw, 39vh); left: 5%; bottom: 12%; background-position: 0 0; }
-#about .wind-guide { left: 64%; width: 22vh; background-position: 0 0; }
-#rules .wind-guide { background-position: 0 100%; left: 6%; }
-#prizes .wind-guide { background-position: 100% 0; left: auto; right: 0; }
-#sponsors .wind-guide { background-position: 50% 100%; bottom: 1%; left: 34%; }
-#faq .wind-guide { background-position: 100% 100%; left: auto; right: 2%; bottom: 17%; }
-#timeline .wind-guide { display: none; }
-:is(#about, #timeline) .wind-encounter {
+[data-scene="hero"] .wind-guide { width: min(29vw, 39vh); left: 5%; bottom: 12%; background-position: 0 0; }
+[data-scene="about"] .wind-guide { left: 64%; width: 22vh; background-position: 0 0; }
+[data-scene="rules"] .wind-guide { background-position: 0 100%; left: 6%; }
+[data-scene="prizes"] .wind-guide { background-position: 100% 0; left: auto; right: 0; }
+[data-scene="sponsors"] .wind-guide { background-position: 50% 100%; bottom: 1%; left: 34%; }
+[data-scene="faq"] .wind-guide { background-position: 100% 100%; left: auto; right: 2%; bottom: 17%; }
+[data-scene="timeline"] .wind-guide { display: none; }
+:is([data-scene="about"], [data-scene="timeline"]) .wind-encounter {
   width: 19vw;
   aspect-ratio: 2;
   background: url(/textures/desert-encounters.webp) top / 100% 200% no-repeat;
   left: 50%;
   top: 26%;
 }
-#timeline .wind-encounter { background-position: bottom; top: auto; bottom: -3.5vw; left: 24%; }
-#about[data-active="true"] .wind-encounter { opacity: 1; animation: flight 7s ease-in-out infinite alternate; }
-#timeline[data-active="true"] .wind-encounter { opacity: 1; animation: burrow 8s ease-in-out infinite alternate; }
-@keyframes dune-reveal {
-  from { transform: scale(1.1) translateX(-3%); filter: brightness(1.55) saturate(1.4); }
-  to { transform: scale(1.07) translateX(-2%); }
+[data-scene="timeline"] .wind-encounter { background-position: bottom; top: auto; bottom: -3.5vw; left: 24%; }
+.static-scenes .wind-scene::after {
+  background: linear-gradient(#08050259, #0f080570 30%, #0e060890 62%, #10060036);
 }
+.static-scenes [data-scene="hero"]::after {
+  background: linear-gradient(#15070312, #14040259 29%, #1d090764 64%, transparent 85%,#13070552);
+}
+.static-scenes [data-scene="about"]::after {
+  background: linear-gradient(transparent 5%,#0f060475 29%,#100802a3 65%, transparent);
+}
+.static-scenes [data-scene="hero"] .wind-guide { display: none; }
+.static-scenes [data-scene="hero"] picture img { object-position: 57% center; }
+.static-scenes .hero-wordmark { text-shadow: 0 2px 8px #300e00a6; }
+@media (max-width: 370px), (max-height: 650px) {
+  .static-scenes #about .about-content ul { margin-top: 1.4rem; gap: 1rem 0; }
+  .static-scenes [data-scene="about"] .wind-guide { width: min(18vw,12svh); right: 0; bottom: 1svh; }
+}
+.static-scenes [data-scene="about"] img { object-position: 72% center; }
+.static-scenes .wind-guide {
+  width: min(28vw,16svh);
+  left: auto;
+  right: 2%;
+  bottom: 3svh;
+  opacity: .84;
+}
+.static-scenes [data-scene="about"] .wind-encounter {
+  width: min(39vw, 24svh);
+  top: 9svh;
+  left: 55%;
+}
+.static-scenes [data-scene="timeline"] .wind-encounter {
+  width: min(53vw, 30svh);
+  left: -13%;
+  bottom: -3svh;
+}
+.static-scenes .scene-track:not(#hero, #faq) .event-section {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.static-scenes #about .event-section { padding-block: max(6rem, 17svh) 16svh; }
+.static-scenes #about .about-content { text-shadow: 0 1px 4px #160b02, 0 2px 14px #0f0601; }
+.static-scenes #about .about-content ul { margin-top: 2rem; }
+.static-scenes #prizes .prize-scene { margin-block: 1rem; }
+.static-scenes #timeline .event-section { padding-bottom: 10svh; }
+.static-scenes .event-heading h2.font-dune { padding-left: .14em; }
+.static-scenes .scene-track :is(.guidelines,.theme-grid,.hosts) { margin-block: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .landscapes[data-blend="true"] .wind-scene[data-plane="front"] { animation: cross-dunes .92s ease both; }
+  .wind-scene picture img { animation: desert-wind 19s ease-in-out infinite alternate paused; }
+  .wind-scene[data-plane="front"] picture img { animation-play-state: running; }
+  .wind-scene picture { inset: -3.5%; }
+  .wind-scene picture { translate: 0 calc(-3% * var(--travel, 0)); }
+  .wind-guide {
+    animation: guide-arrive 1.25s ease-out backwards, guide-breathe 3s ease-in-out infinite alternate;
+    translate: calc(-12% * var(--travel, 0)) calc(-8% * var(--travel, 0));
+  }
+  [data-scene="about"] .wind-encounter { animation: flight 7s ease-in-out infinite alternate; }
+  [data-scene="timeline"] .wind-encounter { animation: burrow 8s ease-in-out infinite alternate; }
+  .static-scenes [data-scene="about"] .wind-encounter {
+    translate: calc(36vw * var(--travel, 0)) calc(-6svh * var(--travel, 0));
+    animation: flight 3.2s ease-in-out infinite alternate;
+  }
+  .mobile-traveler {
+    translate: calc(14vw * var(--travel, 0)) calc(-14% * var(--travel, 0));
+    opacity: clamp(0, 1.5 - 1.6 * var(--travel, 0), 1);
+  }
+  .static-scenes #hero :is(.hero-scroll, .replay-intro) { transition: opacity .3s; }
+  .static-scenes #hero[data-active="false"] :is(.hero-scroll, .replay-intro):not(:focus-visible) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .static-scenes .scroll-scenes::before {
+    content: "";
+    position: fixed;
+    inset: calc(max(.45rem, env(safe-area-inset-top)) + 44px + .45rem) 0 auto;
+    z-index: 51;
+    height: 2px;
+    transform: scaleX(var(--journey, 0));
+    transform-origin: left;
+    background: linear-gradient(90deg, #a13b07, #ff9308 85%, #fff1b4);
+    box-shadow: 0 0 9px #f80;
+    pointer-events: none;
+  }
+  .static-scenes[data-reveal="true"] .sand-title span {
+    display: inline-block;
+    animation: sand-letters 1s ease-out backwards;
+  }
+  .static-scenes[data-reveal="true"] #hero :is(.hero-stats, .countdown, .hero-actions) {
+    animation: settle .65s .45s ease-out backwards;
+  }
+  .static-scenes[data-reveal="true"] #hero .countdown { animation-delay: .58s; }
+  .static-scenes[data-reveal="true"] #hero .hero-actions { animation-delay: .7s; }
+  .static-scenes :is(.event-heading, .about-content).entered h2 {
+    animation: settle .8s cubic-bezier(.16,1,.3,1) backwards;
+  }
+  .static-scenes .about-content.entered li { animation: settle .7s .12s both; }
+  .static-scenes .about-content.entered li:nth-child(2) { animation-delay: .21s; }
+  .static-scenes .about-content.entered li:nth-child(3) { animation-delay: .3s; }
+  .static-scenes .about-content.entered li:nth-child(4) { animation-delay: .39s; }
+  .static-scenes .theme-grid .entered, .static-scenes .guidelines .entered,
+  .static-scenes .hosts .entered { animation: tile-land .7s cubic-bezier(.16,1,.3,1) backwards; }
+  .static-scenes .theme-grid .entered:nth-child(even) { animation-delay: .09s; }
+  .compact-header dialog[open] { animation: open-dunes .36s cubic-bezier(.16,1,.3,1); }
+  .compact-header dialog[open] nav a { animation: settle .38s ease-out backwards; }
+  .compact-header dialog[open] nav a:nth-child(n+4) { animation-delay: .08s; }
+  .compact-header dialog[open] nav a:nth-child(n+7) { animation-delay: .16s; }
+  .static-scenes .timeline-views > [aria-hidden="false"] { animation: settle .45s ease-out; }
+  /* Keep the trail in sight while the user's swipe propels the guide.
+     Taller panels stay in document flow so the last milestone can be read. */
+  .static-scenes #timeline::after { content: ""; display: block; height: 60svh; }
+  .static-scenes #timeline .scene-pane { position: sticky; top: min(0px, 100svh - var(--map-height, 100svh)); }
+}
+@keyframes cross-dunes { from { opacity: 0; } to { opacity: 1; } }
+@keyframes guide-arrive { from { opacity: 0; } }
 @keyframes guide-breathe { to { transform: skewX(-1deg) scaleY(1.02); } }
 @keyframes flight { to { transform: translate(18%,-15%) rotate(-5deg); } }
 @keyframes burrow {
@@ -954,3 +1035,13 @@ html:has(.compact-header dialog[open]) { overflow: hidden; }
   48% { transform: translate(95%,0); }
   100% { transform: translate(190%,60%); }
 }
+@keyframes sand-letters {
+  from { opacity: .1; transform: translate(-.45em, -.35em) scale(1.3); filter: blur(8px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes settle { from { opacity: 0; transform: translateY(1.6rem); } }
+@keyframes tile-land {
+  from { opacity: .1; transform: perspective(46rem) translateY(2.5rem) rotateX(-18deg) scale(.93); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes open-dunes { from { transform: translateX(100%); } }

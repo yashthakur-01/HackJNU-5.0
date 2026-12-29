@@ -2,7 +2,7 @@
 
 import { getImageProps } from "next/image";
 import SiteEntrance from "./SiteEntrance";
-import { createContext, useCallback, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { createContext, useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 
 export const AnimatedScenes = createContext(false);
 export const Intro = createContext({ reveal: false, replay: () => {}, webgl: true });
@@ -32,6 +32,25 @@ export default function Experience({ children }: { children: ReactNode }) {
   const [reveal, setReveal] = useState(false);
   const animated = useDesktopEffects();
   const fallback = useCallback(() => setFailed(true), []);
+  // Test the actual context before loading Three.js. Some browsers expose
+  // WebGL2 interfaces even when policy or the graphics driver blocks them.
+  const [context, setContext] = useState<WebGL2RenderingContext | null>(null);
+  useEffect(() => {
+    if (!animated || failed || context) return;
+    const frame = requestAnimationFrame(() => {
+      try {
+        const gl = document.createElement("canvas").getContext("webgl2", {
+          antialias: false, failIfMajorPerformanceCaveat: true,
+        });
+        if (gl && !gl.isContextLost()) setContext(gl);
+        else fallback();
+      } catch {
+        fallback();
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [animated, context, failed, fallback]);
+  const renderer = animated && !failed ? context : null;
   const replay = () => {
     setReveal(false);
     setRun(value => value + 1);
@@ -40,10 +59,10 @@ export default function Experience({ children }: { children: ReactNode }) {
 
   return (
     <AnimatedScenes.Provider value={animated}>
-      <SiteEntrance main={main} animated={animated} webgl={!failed} desktopMedia={desktop}
+      <SiteEntrance main={main} animated={animated} context={renderer} desktopMedia={desktop}
         fallback={fallback} run={run} onReveal={setReveal} />
-      <Intro.Provider value={{ reveal, replay, webgl: !failed }}>
-      <main ref={main} style={animated ? undefined : compactStyle} className={animated ? "animated-scenes" : "static-scenes"}>
+      <Intro.Provider value={{ reveal, replay, webgl: !!renderer }}>
+      <main ref={main} data-renderer={renderer ? "webgl" : "canvas"} data-reveal={reveal} style={animated ? undefined : compactStyle} className={animated ? "animated-scenes" : "static-scenes"}>
         {children}
       </main>
       </Intro.Provider>

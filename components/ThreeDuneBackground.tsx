@@ -130,11 +130,12 @@ const fragmentShader = `
 `;
 
 type BackgroundProps = {
+  context: WebGL2RenderingContext;
   onProgress: (fraction: number) => void;
   onUnavailable: () => void;
 };
 
-export default function ThreeDuneBackground({ onProgress, onUnavailable }: BackgroundProps) {
+export default function ThreeDuneBackground({ context, onProgress, onUnavailable }: BackgroundProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -144,13 +145,16 @@ export default function ThreeDuneBackground({ onProgress, onUnavailable }: Backg
     // 1. Setup Three.js WebGL Scene
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    const canvas = document.createElement("canvas");
-    const context = canvas.getContext("webgl2", { powerPreference: "high-performance", antialias: false });
-    if (!context) {
+    const canvas = context.canvas as HTMLCanvasElement;
+    let renderer: THREE.WebGLRenderer;
+    try {
+      if (context.isContextLost()) return onUnavailable();
+      renderer = new THREE.WebGLRenderer({ canvas, context });
+      renderer.debug.onShaderError = onUnavailable;
+    } catch {
       onUnavailable();
       return;
     }
-    const renderer = new THREE.WebGLRenderer({ canvas, context });
     const pixelRatio = () => Math.min(devicePixelRatio, 1.5, Math.sqrt(3_200_000 / (innerWidth * innerHeight)));
     renderer.setPixelRatio(pixelRatio());
     renderer.setSize(innerWidth, innerHeight);
@@ -168,7 +172,6 @@ export default function ThreeDuneBackground({ onProgress, onUnavailable }: Backg
       const tex = textureLoader.load(sectionsMeta[index].bg, () => {
         if (disposed) return;
         if (index === currentScene()) {
-          onProgress(1);
           handleScroll();
         }
       }, undefined, () => {
@@ -212,6 +215,7 @@ export default function ThreeDuneBackground({ onProgress, onUnavailable }: Backg
 
     // 4. Render loop
     let animId: number;
+    let ready = false;
     const start = performance.now();
 
     const animate = () => {
@@ -235,7 +239,16 @@ export default function ThreeDuneBackground({ onProgress, onUnavailable }: Backg
       traveler.update(uniforms.uTime.value, id === "hero" ? alpha : 0);
       guide.update(id, alpha, uniforms.uTime.value);
       encounters.update(id, alpha, uniforms.uTime.value);
-      renderer.render(scene, camera);
+      try {
+        renderer.render(scene, camera);
+        if (!ready) {
+          ready = true;
+          onProgress(1);
+        }
+      } catch {
+        onUnavailable();
+        return;
+      }
       animId = requestAnimationFrame(animate);
     };
 
@@ -314,7 +327,7 @@ export default function ThreeDuneBackground({ onProgress, onUnavailable }: Backg
         mount.removeChild(renderer.domElement);
       }
     };
-  }, [onProgress, onUnavailable]);
+  }, [context, onProgress, onUnavailable]);
 
   return (
     <div
