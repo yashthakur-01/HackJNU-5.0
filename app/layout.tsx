@@ -15,6 +15,10 @@ export const metadata: Metadata = {
   category: "Technology",
   keywords: ["HackJNU 5.0", "JNU hackathon 2027", "student hackathon New Delhi", "Jawaharlal Nehru University"],
   alternates: { canonical: "/" },
+  icons: {
+    icon: [{ url: "/favicon.ico", type: "image/x-icon", sizes: "16x16 32x32 48x48 64x64 128x128 256x256" }],
+    apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "180x180" }],
+  },
   robots: {
     index: true,
     follow: true,

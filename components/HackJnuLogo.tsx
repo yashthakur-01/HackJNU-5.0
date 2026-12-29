@@ -21,11 +21,8 @@ export default function HackJnuLogo() {
 
   return (
     <a href="#hero" aria-label="HackJNU 5.0 home" className="hackjnu-logo" style={{ visibility: visible ? "visible" : "hidden" }}>
-      <Image src="/hackjnu-mark.svg" width={56} height={56} alt="" loading="eager" unoptimized />
-      <div aria-hidden="true">
-        <div className="font-dune">HackJNU</div>
-        <div className="logo-edition">5.0</div>
-      </div>
+      <Image src="/hackjnu-logo-transparent.png" width={56} height={56} alt="" loading="eager" unoptimized />
+      <span aria-hidden="true" className="font-dune logo-wordmark">HackJNU<span className="logo-edition">5.0</span></span>
     </a>
   );
 }
