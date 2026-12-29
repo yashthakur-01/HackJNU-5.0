@@ -48,6 +48,8 @@ export default function RootLayout({
     <html lang="en-IN" className="dark">
       <head>
         <link rel="preload" href="/fonts/Dune_Rise.otf" as="font" type="font/otf" crossOrigin="anonymous" />
+        <link rel="preload" href="/ship-cursor.png" as="image" media="(any-hover: hover) and (any-pointer: fine)" />
+        <link rel="preload" href="/hand-cursor.png" as="image" media="(any-hover: hover) and (any-pointer: fine)" />
       </head>
       <body className="min-h-screen bg-[#080605] text-[#f5e6d3] antialiased selection:bg-amber-600/40 selection:text-amber-100 font-sans">
         {children}

@@ -506,14 +506,6 @@
   .hero-wordmark { font-size: 11.3vw; }
 }
 
-.animated-scenes {
-  cursor: url("/ship-cursor.png") 1 1, auto;
-}
-.animated-scenes :is(a[href], a[href] *, button:enabled, [role="button"], .cursor-pointer, .sm-toggle, .sm-panel-item) {
-  cursor: url("/hand-cursor.png") 13 12, pointer;
-}
-:is(input, textarea, [contenteditable="true"]) { cursor: text; }
-
 @media (max-width: 920px) and (orientation: portrait) {
   #about .event-section {
     background: linear-gradient(90deg, #060606d4, #08040273 55%, transparent 75%);

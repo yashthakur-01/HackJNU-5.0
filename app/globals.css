@@ -146,3 +146,19 @@
     0 0 20px #f59e0b,
     0 0 32px #d97706;
 }
+
+/* The intro and scene canvas sit outside main. Use the native cursor from
+   first paint, including on desktops running the compact layout. */
+@media (any-hover: hover) and (any-pointer: fine) {
+  html, body, dialog {
+    cursor: url("/ship-cursor.png") 1 1, default;
+  }
+
+  /* Keep the same hotspot across nested icons and component hover styles. */
+  :is(a[href], button:enabled, [role="button"], summary, .cursor-pointer),
+  :is(a[href], button:enabled, [role="button"], summary, .cursor-pointer) * {
+    cursor: url("/hand-cursor.png") 13 12, pointer !important;
+  }
+
+  :is(input, textarea, [contenteditable="true"]) { cursor: text; }
+}
