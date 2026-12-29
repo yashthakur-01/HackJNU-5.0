@@ -568,6 +568,12 @@ main { overflow-x: clip; }
   background: linear-gradient(#100904fa, #100904db);
   border-bottom: 1px solid #ffac3240;
 }
+/* Use the logo's existing About threshold for the entire mobile header. */
+.hackjnu-logo[data-visible="false"] { visibility: hidden; }
+.compact-header:has(.hackjnu-logo[data-visible="false"]):not(:has(dialog[open])),
+.compact-header:has(.hackjnu-logo[data-visible="false"]) ~ .scroll-scenes .journey-progress {
+  display: none;
+}
 .compact-header :is(a, button) {
   display: flex;
   align-items: center;

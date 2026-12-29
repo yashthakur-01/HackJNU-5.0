@@ -20,7 +20,7 @@ export default function HackJnuLogo() {
   }, []);
 
   return (
-    <a href="#hero" aria-label="HackJNU 5.0 home" className="hackjnu-logo" style={{ visibility: visible ? "visible" : "hidden" }}>
+    <a href="#hero" aria-label="HackJNU 5.0 home" className="hackjnu-logo" data-visible={visible}>
       <Image src="/textures/hackjnu-logo-transparent.webp" width={56} height={56} alt="" loading="eager" unoptimized />
       <span aria-hidden="true" className="font-dune logo-wordmark">HackJNU<span className="logo-edition">5.0</span></span>
     </a>
