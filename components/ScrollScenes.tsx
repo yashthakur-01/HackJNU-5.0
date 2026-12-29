@@ -74,7 +74,17 @@ export default function ScrollScenes({ scenes }: { scenes: Record<string, ReactN
       }
     };
     const queue = () => { if (!frame) frame = requestAnimationFrame(sync); };
-    const observer = new ResizeObserver(queue);
+    const observer = new ResizeObserver(entries => {
+      for (const entry of entries) {
+        if (entry.target instanceof HTMLElement && entry.target.classList.contains("scene-pane")) {
+          entry.target.style.setProperty("--pane-height", entry.target.offsetHeight + "px");
+        }
+      }
+      queue();
+    });
+    if (animated) {
+      container.querySelectorAll(".scene-pane").forEach(pane => observer.observe(pane));
+    }
     for (const track of tracks) observer.observe(track);
     window.addEventListener("scroll", queue, { passive: true });
     window.addEventListener("resize", queue);

@@ -433,7 +433,7 @@
   .paired-scene .scene-pane { display: grid; }
   .paired-scene .scene-pane > * {
     grid-area: 1 / 1;
-    transition: opacity .55s ease-out .78s, transform .72s cubic-bezier(.16,1,.3,1) .78s;
+    transition: opacity .55s ease-out .28s, transform .72s cubic-bezier(.16,1,.3,1) .28s;
   }
   .paired-scene[data-second="false"] .scene-detail,
   .paired-scene[data-second="true"] .scene-pane > section {
@@ -445,7 +445,7 @@
   }
   .scene-pane {
     position: sticky;
-    top: 0;
+    top: min(0px, 100dvh - var(--pane-height, 100dvh));
     min-height: 100dvh;
     visibility: hidden;
     opacity: 0;
@@ -455,7 +455,7 @@
     visibility: visible;
     pointer-events: auto;
     opacity: 1;
-    transition: opacity .55s ease-out .78s;
+    transition: opacity .55s ease-out .28s;
   }
   .scene-track:not(#prizes, #faq, #about) .event-section {
     display: flex;
@@ -474,13 +474,13 @@
   }
   .scene-track[data-active="true"]:not(#hero) :is(.event-heading, .about-content > *),
   .scene-track[data-active="true"] :is(.theme-grid, .route-map, .guidelines, .hosts, .faq-columns, .register-link) {
-    animation: scene-arrive .72s .78s cubic-bezier(.16,1,.3,1) backwards;
+    animation: scene-arrive .72s .28s cubic-bezier(.16,1,.3,1) backwards;
   }
   .scene-track[data-active="true"] :is(.about-content p, .theme-grid, .route-map, .guidelines, .hosts, .faq-columns) {
-    animation-delay: .94s;
+    animation-delay: .4s;
   }
   .scene-track[data-active="true"] :is(.about-content ul, .register-link) {
-    animation-delay: 1.08s;
+    animation-delay: .5s;
   }
 }
 
