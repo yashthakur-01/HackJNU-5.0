@@ -1,72 +1,88 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Menu, UsersRound, X } from "lucide-react";
-import Image from "next/image";
-import ContactLinks from "./ContactLinks";
+import { useContext, useRef } from "react";
+import { event, community } from "@/app/event";
+import HackJnuLogo from "./HackJnuLogo";
+import dynamic from "next/dynamic";
+import { ArrowUpRight, Menu, X } from "lucide-react";
+import { AnimatedScenes } from "./Experience";
 
-const sections = ["About", "Tracks", "Timeline", "Prizes", "FAQ"];
+const StaggeredMenu = dynamic(() => import("./StaggeredMenu"), { ssr: false });
 
-export default function Navbar() {
+const navItems = [
+  { name: "Home", id: "hero" },
+  { name: "About", id: "about" },
+  { name: "Themes", id: "themes" },
+  { name: "Timeline", id: "timeline" },
+  { name: "Rules", id: "rules" },
+  { name: "Prizes", id: "prizes" },
+  { name: "Sponsors", id: "sponsors" },
+  { name: "Organizers", id: "organizers" },
+  { name: "FAQ", id: "faq" },
+];
+
+const staggeredMenuItems = navItems.map((item) => ({
+  label: item.name,
+  ariaLabel: `Navigate to ${item.name}`,
+  link: `#${item.id}`,
+}));
+
+const staggeredSocialItems = community.map(({label, link}) => ({
+  label: label !== "Email" && link.startsWith("mailto:") ? label + " (request invite)" : label,
+  link,
+}));
+
+function CompactMenu() {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [active, setActive] = useState("");
-  const [solid, setSolid] = useState(false);
-
-  useEffect(() => {
-    const nodes = [...sections, "Community"].map((s) => document.getElementById(s.toLowerCase())!);
-    function update() {
-      setSolid(scrollY > 32);
-      const current = nodes.filter((el) => el.getBoundingClientRect().top < innerHeight * 0.38);
-      setActive(current.at(-1)?.id ?? "");
-    }
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
-  }, []);
-
   const close = () => dialog.current?.close();
-  const items = sections.map((name) => (
-    <a
-      key={name}
-      href={"#" + name.toLowerCase()}
-      onClick={close}
-      aria-current={active === name.toLowerCase() ? "location" : undefined}
-    >
-      {name}
-    </a>
-  ));
+
   return (
-    <header className={solid ? "solid" : ""}>
-      <div className="top wrap">
-        <a href="#hero" aria-label="HackJNU 5.0 home" className="brand">
-          <Image width={62} height={62} loading="eager" src="/emblem.webp" alt="" />
-          HackJNU
-        </a>
-        <nav aria-label="Main">{items}</nav>
-        <a className="community-link" href="#community">
-          <UsersRound size={17} /> Join Community
-        </a>
-        <button
-          className="menu"
-          aria-label="Open navigation"
-          aria-haspopup="dialog"
-          onClick={() => dialog.current?.showModal()}
-        >
-          <Menu />
-        </button>
-      </div>
-      <dialog ref={dialog} aria-label="Navigation">
-        <button aria-label="Close navigation" onClick={close}>
-          <X />
-        </button>
-        <nav aria-label="Mobile">
-          {items}
-          <a href="#community" onClick={close}>
-            Join Community
-          </a>
+    <header className="compact-header">
+      <HackJnuLogo />
+      <button type="button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+        Menu <Menu size={20} />
+      </button>
+      <dialog ref={dialog} aria-label="Site navigation">
+        <button type="button" onClick={close}>Close <X size={20} /></button>
+        <p className="menu-event">
+          <strong>{event.name} · {event.dates}</strong>
+          Free entry · Teams of 2–4 · Undergraduates
+        </p>
+        <nav aria-label="Main">
+          {navItems.map(({ id, name }) => (
+            <a key={id} href={`#${id}`} onClick={close}>
+              {id === "rules" ? "Rules & eligibility" : name} <ArrowUpRight size={20} aria-hidden="true" />
+            </a>
+          ))}
         </nav>
-        <ContactLinks compact />
+        <div>
+          {staggeredSocialItems.map(({ label, link }) => (
+            <a key={label} href={link} target={link.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer" onClick={close}>{label}</a>
+          ))}
+        </div>
       </dialog>
     </header>
+  );
+}
+
+export default function Navbar() {
+  const animated = useContext(AnimatedScenes);
+  if (!animated) return <CompactMenu />;
+
+  return (
+    <div className="fixed inset-0 pointer-events-none z-50">
+      <StaggeredMenu
+        position="right"
+        colors={["#1c0f07", "#3b1e0d", "#090604"]}
+        items={staggeredMenuItems}
+        socialItems={staggeredSocialItems}
+        displaySocials={true}
+        displayItemNumbering={true}
+        menuButtonColor="#f5e6d3"
+        openMenuButtonColor="#f59e0b"
+        accentColor="#f59e0b"
+        isFixed={true}
+      />
+    </div>
   );
 }

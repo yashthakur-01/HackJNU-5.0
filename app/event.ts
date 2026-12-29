@@ -25,3 +25,17 @@ export const event = {
   start: "2027-01-29T09:00:00+05:30",
   end: "2027-01-30T15:30:00+05:30",
 };
+
+function chatInvite(label: string, invite: string) {
+  const subject = encodeURIComponent(event.name + " – " + label + " community invite request");
+  return invite || "mailto:" + links.email + "?subject=" + subject;
+}
+
+// One source for both menus, the FAQ and the footer.
+export const community = [
+  { label: "WhatsApp", link: chatInvite("WhatsApp", links.whatsapp) },
+  { label: "Discord", link: chatInvite("Discord", links.discord) },
+  { label: "Instagram", link: links.instagram },
+  { label: "LinkedIn", link: links.linkedin },
+  { label: "Email", link: "mailto:" + links.email },
+] as const;

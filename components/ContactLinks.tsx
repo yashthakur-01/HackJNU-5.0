@@ -1,4 +1,5 @@
-import { links } from "@/app/event";
+import { Mail } from "lucide-react";
+import { links, community } from "@/app/event";
 
 const icons = {
   WhatsApp: (
@@ -28,37 +29,22 @@ const icons = {
   ),
 };
 
+
+
 export default function ContactLinks({ compact = false }: { compact?: boolean }) {
   return (
-    <div className={compact ? "social compact" : "social"}>
-      {(
-        [
-          ["WhatsApp", links.whatsapp],
-          ["Discord", links.discord],
-          ["Instagram", links.instagram],
-          ["LinkedIn", links.linkedin],
-        ] as const
-      ).map(([name, url]) => {
-        const label = url ? name : "Request a " + name + " invite by email";
-        const subject = encodeURIComponent("HackJNU 5.0 – " + name + " community invite request");
+    <div className="contact-links">
+      {community.map(({label, link}) => {
+        const email = link.startsWith("mailto:");
+        const text = label === "Email" ? links.email : email ? label + " · Request invite" : label;
         return (
-          <a
-            key={name}
-            title={label}
-            aria-label={label}
-            href={url || "mailto:" + links.email + "?subject=" + subject}
-            target={url ? "_blank" : undefined}
-            rel="noopener noreferrer"
-          >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              {icons[name]}
-            </svg>
-            {!compact && (
-              <span>
-                {name}
-                {!url && <small>Request invite by email</small>}
-              </span>
-            )}
+          <a key={label} href={link} title={text} aria-label={compact ? text : undefined}
+             target={email ? undefined : "_blank"} rel="noopener noreferrer">
+            <span aria-hidden="true">
+              {label === "Email" ? <Mail /> :
+                <svg viewBox="0 0 24 24" fill="currentColor">{icons[label]}</svg>}
+            </span>
+            {!compact && text}
           </a>
         );
       })}

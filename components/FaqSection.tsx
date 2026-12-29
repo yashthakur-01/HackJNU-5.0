@@ -1,66 +1,71 @@
-import { Plus } from "lucide-react";
-import { links } from "@/app/event";
+"use client";
+
+import { event, links } from "@/app/event";
+import { useState } from "react";
+import { ArrowUpRight, ChevronDown } from "lucide-react";
+import SectionHeading from "./SectionHeading";
+import ContactLinks from "./ContactLinks";
 
 const faqs = [
-  [
-    "Who can apply?",
-    "Each participant must be an undergraduate enrolled in a regular course at a recognised institution in India. Bring your student ID to campus.",
-  ],
-  [
-    "Can I participate solo?",
-    "Form a team of two to four. You can join only one team. The team leader should add everyone before submitting and use the same names on the idea deck and Devfolio.",
-  ],
-  [
-    "What should we include in our idea deck?",
-    "Submit a PDF of up to eight slides including the team introduction. Explain the problem, your solution, what makes it original, your tech stack, how you’ll build it, feasibility and impact. You can apply without a prototype.",
-  ],
-  [
-    "Is there a registration fee?",
-    "Registration and participation are free. Shortlisted teams compete in person at JNU in New Delhi.",
-  ],
-  [
-    "Can we bring an existing project?",
-    "Build your project during the on-site hackathon. You may use libraries, APIs and frameworks. Submit original work and respect intellectual property rights.",
-  ],
-  [
-    "How will our project be judged?",
-    "Judges consider originality, real-world impact, feasibility, technical depth, design, user experience and how clearly you present your work.",
-  ],
-  [
-    "What should I bring?",
-    "Bring your student ID, laptop, charger and any equipment you need for your prototype. Plan for an overnight build.",
-  ],
-  [
-    "What are the conduct rules?",
-    <>
-      Treat other participants with respect. Plagiarism, harassment, misconduct and unauthorised
-      exploitation can lead to disqualification. Read the{" "}
-      <a href={links.conduct}>Devfolio Code of Conduct</a>.
-    </>,
-  ],
-] as const;
+  {
+    q: "Who can take part?",
+    a: "Undergraduates enrolled in regular courses at recognised institutions in India can join in teams of 2–4. Each member needs a valid student ID.",
+  },
+  {
+    q: "How does shortlisting work?",
+    a: "Apply with your team on Devfolio by 19 January at 11:55 PM IST. Upload a PDF of up to eight slides, including the team introduction. The shortlist is expected on 21 January.",
+  },
+  {
+    q: "What does it cost and what should I bring?",
+    a: "Participation is free. Bring your laptop, charger and student ID. Shortlisted teams will build on campus overnight.",
+  },
+  {
+    q: "Can we build on an existing project?",
+    a: "Start your project at the event. You can use existing libraries, frameworks and APIs, but you must write your own project code during the hackathon.",
+  },
+  {
+    q: "Will mentors be available?",
+    a: "Yes. Mentors will help you refine your idea and work through technical problems during the hackathon.",
+  },
+  {
+    q: "How will judges evaluate our demo?",
+    a: "Show the judges what you built, how it works and who it helps. They assess originality, technical implementation, design and potential impact.",
+  },
+];
 
 export default function FaqSection() {
+  const [open, setOpen] = useState<number | null>(0);
+
   return (
-    <section id="faq" className="wrap section split">
-      <div>
-        <p className="eyebrow">Rules &amp; eligibility</p>
-        <h2>FAQ</h2>
-        <a className="email" href={"mailto:" + links.email}>
-          {links.email}
-        </a>
+    <section className="event-section">
+      <SectionHeading title="Frequently Asked Questions" subtitle={`${event.dates} · ${event.venue}, New Delhi`} />
+      <div className="faq-columns">
+        <div className="questions">
+          {faqs.map(({ q, a }, index) => (
+            <div key={q} className={open === index ? "amber-panel" : ""}>
+              <h3>
+                <button
+                  type="button"
+                  aria-expanded={open === index}
+                  aria-controls={`answer-${index}`}
+                  onClick={() => setOpen(open === index ? null : index)}
+                >
+                  {q}<ChevronDown aria-hidden="true" />
+                </button>
+              </h3>
+              <p id={`answer-${index}`} hidden={open !== index}>{a}</p>
+            </div>
+          ))}
+        </div>
+        <aside>
+          <h3>Get in touch</h3>
+          <p>For registration help or collaborations, contact the organizing team.</p>
+          <ContactLinks />
+        </aside>
       </div>
-      <div>
-        {faqs.map(([q, a]) => (
-          <details key={q} name="questions">
-            <summary>
-              {q}
-              <Plus size={21} />
-            </summary>
-            <p>{a}</p>
-          </details>
-        ))}
-      </div>
+      <a className="register-link" href={links.directions} target="_blank" rel="noopener noreferrer">
+        Get directions <ArrowUpRight aria-hidden="true" />
+      </a>
     </section>
   );
 }
