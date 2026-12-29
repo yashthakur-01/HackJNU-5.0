@@ -1,44 +1,74 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { event } from "@/app/event";
+import { event, links } from "@/app/event";
 
-const checkIn = Date.parse(event.start);
-const closing = Date.parse(event.end);
-
-export default function Countdown() {
-  const [now, setNow] = useState<number | null>(null);
-
+function useClock(deadline: number, interval: number) {
+  const [now, setNow] = useState<number>();
   useEffect(() => {
-    function tick() {
+    let timer: number;
+    function update() {
+      window.clearTimeout(timer);
+      if (document.hidden) return;
       const time = Date.now();
       setNow(time);
-      if (time >= closing) window.clearInterval(interval);
+      if (time < deadline) {
+        timer = window.setTimeout(update, Math.min(interval, deadline - time));
+      }
     }
-    const interval = window.setInterval(tick, 1000);
-    tick();
+    update();
+    document.addEventListener("visibilitychange", update);
     return () => {
-      window.clearInterval(interval);
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", update);
     };
-  }, []);
+  }, [deadline, interval]);
+  return now;
+}
 
-  if (now !== null && now >= checkIn) {
-    return <div className="countdown">{now < closing ? "HackJNU is live" : "HackJNU 5.0 has ended"}</div>;
-  }
-
-  const seconds = Math.ceil((checkIn - (now ?? checkIn)) / 1000);
-  const units = [
-    ["Days", Math.floor(seconds / 86400)],
-    ["Hours", Math.floor(seconds / 3600) % 24],
-    ["Minutes", Math.floor(seconds / 60) % 60],
-    ["Seconds", seconds % 60],
-  ] as const;
-
+export function Apply() {
+  const now = useClock(Date.parse(event.deadline), 3_600_000);
+  const closed = now !== undefined && now >= Date.parse(event.deadline);
   return (
-    <div className="countdown" role="timer" aria-label="Time until check-in at 9 AM IST">
-      <small className="check-in-label">Check-in · 29 Jan · 9 AM IST</small>
-      {units.map(([label, value]) => (
-        <span key={label}><strong>{now === null ? "––" : String(value).padStart(2, "0")}</strong>{label}</span>
+    <a
+      href={closed ? links.devfolio : links.registration}
+      className="apply"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M1 4a2 2 0 0 1 2-2h7.8a8.5 8.5 0 0 1 0 17H3a2 2 0 0 1-2-2Z" />
+        <path d="M3 20h8A10 10 0 0 0 20 6a9 9 0 0 1-6 16H5a2 2 0 0 1-2-2Z" />
+      </svg>
+      {closed ? "View on Devfolio" : "Apply on Devfolio"}
+    </a>
+  );
+}
+
+export default function Countdown() {
+  const now = useClock(Date.parse(event.end), 1000);
+  const start = Date.parse(event.start);
+  if (now && now >= start)
+    return (
+      <div className="eyebrow">
+        {now < Date.parse(event.end) ? "HackJNU is live" : "HackJNU has ended"}
+      </div>
+    );
+  const sec = Math.ceil((start - (now ?? start)) / 1000);
+  const values = [
+    Math.floor(sec / 86400),
+    Math.floor(sec / 3600) % 24,
+    Math.floor(sec / 60) % 60,
+    sec % 60,
+  ];
+  return (
+    <div className="clock" role="timer" aria-label="Time until HackJNU begins">
+      <span className="until">Starts in</span>
+      {["Days", "Hrs", "Min", "Sec"].map((label, i) => (
+        <span key={label}>
+          <b>{now ? String(values[i]).padStart(2, "0") : "––"}</b>
+          {label}
+        </span>
       ))}
     </div>
   );

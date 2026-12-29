@@ -1,121 +1,61 @@
-"use client";
-
-import { lazy, Suspense, useContext } from "react";
-import { event } from "@/app/event";
-import Countdown from "./Countdown";
-import Image from "next/image";
-import { AnimatedScenes } from "./Experience";
-import { Calendar, MapPin, Clock, ArrowDown, CalendarDays, ArrowUpRight } from "lucide-react";
-
-const HeroVapor = lazy(() => import("./HeroVapor"));
+import { CalendarDays, ChevronsDown, MapPin } from "lucide-react";
+import { event, links } from "@/app/event";
+import Countdown, { Apply } from "./Countdown";
+import ContactLinks from "./ContactLinks";
 
 export default function HeroSection() {
-  const animated = useContext(AnimatedScenes);
   return (
-    <section
-      className="relative min-h-screen w-full flex items-center justify-center pt-24 pb-16 overflow-hidden z-10"
-    >
-      <div className="relative z-10 w-full mx-auto px-4 sm:px-6 text-center flex flex-col items-center">
-
-        {/* Keep the text canvas at its measured scale. The scene pane handles the exit. */}
-        <div className="my-2 flex flex-col items-center gap-4">
-          <h1 className="font-dune hero-wordmark text-[#fff4e8]">
-            {animated ? (
-              <Suspense fallback="HACKJNU">
-                <HeroVapor />
-              </Suspense>
-            ) : "HACKJNU"}
+    <section className="hero" id="hero">
+      <picture className="landscape">
+        <source media="(max-width: 740px) and (orientation:portrait)" srcSet="/desert-mobile.webp" />
+        {/* Art-directed crop and priority are set on the native picture. */}
+        <img src="/desert.webp" alt="" fetchPriority="high" width={1817} height={866} />
+      </picture>
+      <div className="dust" aria-hidden="true">
+        {Array.from({ length: 36 }, (_, i) => (
+          <i
+            key={i}
+            style={{
+              left: ((i * 37) % 100) + "%",
+              top: ((i * 53) % 94) + "%",
+              animationDelay: -i * 0.85 + "s",
+              animationDuration: 7 + (i % 8) + "s",
+            }}
+          />
+        ))}
+      </div>
+      <div className="wrap composition">
+        <div className="focus">
+          <p className="eyebrow">JNU’s flagship hackathon</p>
+          <h1>
+            <span>HackJNU</span>{" "}
+            <em>
+              <i />
+              5.0
+              <i />
+            </em>
           </h1>
-          <div className="hero-edition text-3xl sm:text-4xl md:text-5xl font-sans tracking-[0.35em] text-amber-400 font-bold drop-shadow-[0_0_10px_#ff8200]">
-            {animated ? (
-              <Suspense fallback="5.0">
-                <HeroVapor edition />
-              </Suspense>
-            ) : "5.0"}
+          <div className="facts">
+            <span>
+              <CalendarDays />
+              {event.dates}
+            </span>
+            <a href={links.directions} target="_blank" rel="noopener noreferrer">
+              <MapPin />
+              JNU, New Delhi
+            </a>
           </div>
-        </div>
-
-        {/* Subtitle */}
-        <p
-          className="mt-6 text-sm sm:text-base md:text-lg text-[#d4a373] tracking-[0.26em] uppercase font-['Rajdhani',sans-serif] font-medium max-w-2xl"
-        >
-          JNU&apos;s Annual Flagship Hackathon
-        </p>
-
-        {/* Event Stats Badges */}
-        <div
-          className="hero-stats mt-5 flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm text-[#e6cbb3]"
-        >
-          <div className="flex items-center gap-2 px-4 py-2 rounded-xl dune-panel shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
-            <Calendar className="w-4 h-4 text-amber-400" />
-            <span className="tracking-wider uppercase font-semibold">{event.dates}</span>
-          </div>
-
-          <div className="flex items-center gap-2 px-4 py-2 rounded-xl dune-panel shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
-            <MapPin className="w-4 h-4 text-amber-400" />
-            {animated ? (
-              <span className="tracking-wider uppercase font-semibold">{event.venue}, New Delhi</span>
-            ) : (
-              <a href={event.directions} className="venue-link" target="_blank" rel="noopener noreferrer">
-                {event.venue}, New Delhi
-              </a>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2 px-4 py-2 rounded-xl dune-panel shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
-            <Clock className="w-4 h-4 text-amber-400" />
-            <span className="tracking-wider uppercase font-semibold">30 hours to build</span>
-          </div>
-        </div>
-
-        <Countdown />
-        <div
-          className="hero-actions mt-5 flex flex-col sm:flex-row items-center gap-4"
-        >
-          <a
-            href={event.registration}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="dune-btn-solid px-8 py-3.5 rounded-full text-xs font-bold uppercase tracking-[0.22em] text-white flex items-center gap-2 cursor-pointer shadow-[0_0_30px_rgba(245,158,11,0.6)]"
-          >
-            <span>Register on Devfolio</span>
-            <ArrowUpRight size={16} aria-hidden="true" />
-          </a>
-
-          <a
-            href="#timeline"
-            className="dune-btn-outline px-7 py-3 rounded-full text-xs font-semibold uppercase tracking-[0.18em] text-[#d4a373] hover:text-amber-300"
-          >
-            View Timeline
-          </a>
+          <Apply />
         </div>
       </div>
-
-      {!animated && (
-        <div className="mobile-traveler" aria-hidden="true">
-          <Image
-            src="/guide-walk.png"
-            alt=""
-            width={192}
-            height={96}
-            fetchPriority="low"
-            onLoad={({ currentTarget }) => { currentTarget.dataset.ready = "true"; }}
-          />
-        </div>
-      )}
-
-      {/* Down Scroll Indicator */}
-      <a
-        href="#about"
-        className="hero-scroll absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-1 text-amber-400/80 hover:text-amber-400 transition-colors"
-      >
-        <span className="text-[10px] uppercase tracking-[0.3em] font-['Rajdhani',sans-serif]">
-          Scroll To Awaken
-        </span>
-        <div>
-          <ArrowDown className="w-4 h-4 text-amber-400" />
-        </div>
-      </a>
+      <div className="hero-base wrap">
+        <ContactLinks compact />
+        <a href="#about" className="scroll">
+          Scroll to explore
+          <ChevronsDown size={21} />
+        </a>
+        <Countdown />
+      </div>
     </section>
   );
 }
