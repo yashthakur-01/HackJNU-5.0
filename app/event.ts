@@ -1,13 +1,16 @@
 // Public event configuration. Paste full invite URLs here and redeploy.
 // Empty chat invites automatically offer a request via the event inbox.
+export const devfolioSlug = "hackjnu5";
+const devfolio = `https://${devfolioSlug}.devfolio.co/`;
+
 export const links = {
   whatsapp: "",
   discord: "",
   instagram: "https://www.instagram.com/hackjnu4.0/",
   linkedin: "https://www.linkedin.com/company/hackjnu-4-0/",
   email: "hackjnu@jnu.ac.in",
-  registration: "https://hackjnu5.devfolio.co/?auto_apply=true",
-  devfolio: "https://hackjnu5.devfolio.co/",
+  registration: devfolio + "?auto_apply=true",
+  devfolio,
   directions: "https://www.google.com/maps/search/?api=1&query=JNU+Convention+Centre+New+Delhi",
   conduct: "https://devfolio.co/code-of-conduct",
   website: "https://hack-jnu-5-0.vercel.app/",

@@ -3,8 +3,9 @@
 import { lazy, Suspense, useContext } from "react";
 import { event, links } from "@/app/event";
 import Countdown from "./Countdown";
+import { DevfolioApply } from "./Devfolio";
 import { AnimatedScenes, Intro } from "./Experience";
-import { RotateCcw, Calendar, MapPin, Clock, ArrowDown, ArrowUpRight } from "lucide-react";
+import { RotateCcw, Calendar, MapPin, Clock, ArrowDown } from "lucide-react";
 
 const VaporText = lazy(() => import("./VaporText"));
 const HeroVapor = lazy(() => import("./HeroVapor"));
@@ -79,15 +80,7 @@ export default function HeroSection() {
         <div
           className="hero-actions mt-5 flex flex-col sm:flex-row items-center gap-4"
         >
-          <a
-            href={links.registration}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="dune-btn-solid px-8 py-3.5 rounded-full text-xs font-bold uppercase tracking-[0.22em] text-white flex items-center gap-2 cursor-pointer shadow-[0_0_30px_rgba(245,158,11,0.6)]"
-          >
-            <span>Apply on Devfolio</span>
-            <ArrowUpRight size={16} aria-hidden="true" />
-          </a>
+          <DevfolioApply />
 
           <a
             href="#timeline"

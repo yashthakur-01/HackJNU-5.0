@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { event } from "./event";
 import { siteUrl } from "./site";
+import { DevfolioSDK } from "@/components/Devfolio";
 import "./globals.css";
 
 export const viewport: Viewport = { themeColor: "#080605", colorScheme: "dark" };
@@ -53,6 +54,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-[#080605] text-[#f5e6d3] antialiased selection:bg-amber-600/40 selection:text-amber-100 font-sans">
         {children}
+        <DevfolioSDK />
       </body>
     </html>
   );

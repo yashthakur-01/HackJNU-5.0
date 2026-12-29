@@ -643,7 +643,7 @@ html:has(.compact-header dialog[open]) { overflow: hidden; }
   .static-scenes #hero p { font-size: .82rem; letter-spacing: .18em; text-wrap: balance; }
   .hero-stats { gap: .5rem; }
   .hero-stats > div { padding: .55rem .65rem; gap: .35rem; font-size: clamp(.65rem, 3vw, .75rem); }
-  .hero-actions { width: min(100%, 17rem); gap: .75rem; flex-direction: column; }
+  .hero-actions { width: min(100%, 19.5rem); gap: .75rem; flex-direction: column; }
   .hero-actions a { width: 100%; justify-content: center; min-height: 46px; }
   .static-scenes .event-heading { width: 92%; }
   .static-scenes .event-section h2.font-dune { font-size: clamp(1.3rem, 6.4vw, 2rem); line-height: 1.45; letter-spacing: .14em; }
@@ -977,13 +977,12 @@ html:has(.compact-header dialog[open]) { overflow: hidden; }
     opacity: 0;
     pointer-events: none;
   }
-  .static-scenes .scroll-scenes::before {
-    content: "";
+  .static-scenes .journey-progress {
     position: fixed;
     inset: calc(max(.45rem, env(safe-area-inset-top)) + 44px + .45rem) 0 auto;
     z-index: 51;
     height: 2px;
-    transform: scaleX(var(--journey, 0));
+    transform: scaleX(0);
     transform-origin: left;
     background: linear-gradient(90deg, #a13b07, #ff9308 85%, #fff1b4);
     box-shadow: 0 0 9px #f80;
@@ -1037,3 +1036,32 @@ html:has(.compact-header dialog[open]) { overflow: hidden; }
   to { opacity: 1; transform: none; }
 }
 @keyframes open-dunes { from { transform: translateX(100%); } }
+
+
+/* Reserve the official 312 × 44 slot. The SDK owns its contents. */
+.devfolio-slot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr);
+  width: 312px;
+  max-width: 100%;
+  min-height: 46px;
+  container-type: inline-size;
+}
+.devfolio-slot > * { grid-area: 1 / 1; }
+.devfolio-widget {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  visibility: hidden;
+  overflow: hidden;
+}
+.devfolio-widget iframe { width: 100% !important; }
+@container (min-width: 312px) {
+  .devfolio-slot[data-ready="true"] .devfolio-widget { visibility: visible; }
+  .devfolio-slot[data-ready="true"] > a { visibility: hidden; }
+}
+@media (max-width: 700px) {
+  .hero-actions > a, .devfolio-slot > a { max-width: 17rem; }
+}

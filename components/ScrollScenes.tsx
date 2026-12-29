@@ -48,6 +48,7 @@ export default function ScrollScenes({ scenes }: { scenes: Record<string, ReactN
   const animated = useContext(AnimatedScenes);
   const { webgl } = useContext(Intro);
   const root = useRef<HTMLDivElement>(null);
+  const progressBar = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [second, setSecond] = useState(false);
 
@@ -57,21 +58,26 @@ export default function ScrollScenes({ scenes }: { scenes: Record<string, ReactN
     const tracks = container.querySelectorAll<HTMLElement>(".scene-track");
     const motion = matchMedia("(prefers-reduced-motion: no-preference)");
     let frame = 0;
+    let previous = -1;
     const sync = () => {
       frame = 0;
       const index = currentScene();
-      setActive(index);
+      if (index !== previous) {
+        if (!animated && previous !== -1) window.dispatchEvent(new Event("hackjnu:scene"));
+        previous = index;
+        setActive(index);
+      }
       if (animated) setSecond(showingSceneDetail(index));
       if (webgl || !motion.matches) return;
       const box = tracks[index].getBoundingClientRect();
       const distance = animated ? Math.min(1, Math.max(0, -box.top / innerHeight))
         : Math.max(-1, Math.min(1, (innerHeight - 2*box.top - box.height) / box.height));
       const stage = container.querySelector<HTMLElement>(`[data-index="${index}"]`);
-      stage?.style.setProperty("--travel", distance.toFixed(3));
-      if (!animated) {
+      if (progressBar.current) {
         const progress = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
-        container.style.setProperty("--journey", String(Math.min(1, Math.max(0, progress))));
+        progressBar.current.style.transform = `scaleX(${Math.min(1, Math.max(0, progress))})`;
       }
+      stage?.style.setProperty("--travel", distance.toFixed(3));
     };
     const queue = () => { if (!frame) frame = requestAnimationFrame(sync); };
     const observer = new ResizeObserver(entries => {
@@ -100,13 +106,14 @@ export default function ScrollScenes({ scenes }: { scenes: Record<string, ReactN
 
   return (
     <div ref={root} className="scroll-scenes">
+      {!animated && <div className="journey-progress" ref={progressBar} aria-hidden="true" />}
       {!webgl && <WindLandscape active={active} />}
       {sectionsMeta.map(({ id, next }, index) => (
         <div id={id} key={id} className={next ? "scene-track paired-scene" : "scene-track"}
           data-active={active === index} data-second={next && (active > index || (active === index && second))}>
           {animated && next && <div id={next} className="scene-marker" />}
           <div className="scene-pane">
-            <SceneActive.Provider value={!animated || active === index}>
+            <SceneActive.Provider value={active === index || (!animated && id !== "timeline")}>
               {scenes[id]}
               {next && <div id={animated ? undefined : next} className="scene-detail">{scenes[next]}</div>}
             </SceneActive.Provider>

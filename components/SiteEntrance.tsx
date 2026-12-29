@@ -11,6 +11,7 @@ import TunnelFlight from "./TunnelFlight";
 const WormDive = dynamic(() => import("./WormDive"), { ssr: false });
 const ThreeDuneBackground = dynamic(() => import("./ThreeDuneBackground"), { ssr: false });
 const SmoothScrollProvider = dynamic(() => import("./SmoothScrollProvider"), { ssr: false });
+const MobileSand = dynamic(() => import("./MobileSand"), { ssr: false });
 const SectionSandstormEngine = dynamic(() => import("./SectionSandstormEngine"), { ssr: false });
 
 type Props = { main: RefObject<HTMLElement | null>; animated: boolean; context: WebGL2RenderingContext | null; desktopMedia: string;
@@ -136,7 +137,7 @@ export default function SiteEntrance({ main, animated, context, desktopMedia, fa
           {context && <ThreeDuneBackground context={context} onProgress={setTextures} onUnavailable={fallback} />}
         </SmoothScrollProvider>
       )}
-      {phase === "done" && <SectionSandstormEngine />}
+      {phase === "done" && (animated ? <SectionSandstormEngine /> : <MobileSand />)}
     </>
   );
 }
