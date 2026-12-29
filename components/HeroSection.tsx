@@ -5,7 +5,7 @@ import { event } from "@/app/event";
 import Countdown from "./Countdown";
 import Image from "next/image";
 import { AnimatedScenes } from "./Experience";
-import { Calendar, MapPin, Clock, ArrowDown, CalendarDays } from "lucide-react";
+import { Calendar, MapPin, Clock, ArrowDown, CalendarDays, ArrowUpRight } from "lucide-react";
 
 const HeroVapor = lazy(() => import("./HeroVapor"));
 
@@ -73,18 +73,20 @@ export default function HeroSection() {
           className="hero-actions mt-5 flex flex-col sm:flex-row items-center gap-4"
         >
           <a
-            href="#timeline"
+            href={event.registration}
+            target="_blank"
+            rel="noopener noreferrer"
             className="dune-btn-solid px-8 py-3.5 rounded-full text-xs font-bold uppercase tracking-[0.22em] text-white flex items-center gap-2 cursor-pointer shadow-[0_0_30px_rgba(245,158,11,0.6)]"
           >
-            <span>View Timeline</span>
-            <CalendarDays size={16} aria-hidden="true" />
+            <span>Register on Devfolio</span>
+            <ArrowUpRight size={16} aria-hidden="true" />
           </a>
 
           <a
-            href="#about"
+            href="#timeline"
             className="dune-btn-outline px-7 py-3 rounded-full text-xs font-semibold uppercase tracking-[0.18em] text-[#d4a373] hover:text-amber-300"
           >
-            About HackJNU
+            View Timeline
           </a>
         </div>
       </div>
